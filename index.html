@@ -33,7 +33,6 @@
 
     .container { max-width: 720px; margin: 0 auto; padding: 16px; }
 
-    /* Header & Branding */
     header {
       display: flex;
       justify-content: space-between;
@@ -72,7 +71,6 @@
     }
     .icon-btn:hover { border-color: var(--primary-bright); }
 
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -92,7 +90,6 @@
     .val-exp { color: var(--expense); }
     .val-bal { color: var(--primary-bright); }
 
-    /* Action Bar */
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -119,7 +116,6 @@
     .btn-danger { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
     .btn-ghost { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); }
 
-    /* Filters */
     .filters {
       display: grid;
       grid-template-columns: 1.4fr 1fr 0.9fr;
@@ -138,7 +134,6 @@
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary-bright); }
 
-    /* Transaction List */
     .tx-list { display: flex; flex-direction: column; gap: 10px; }
     .tx-card {
       background: var(--bg-card);
@@ -178,7 +173,6 @@
       border-radius: 14px;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -211,7 +205,6 @@
     }
     .modal-title { font-size: 1.1rem; font-weight: 800; }
 
-    /* Type Switch */
     .type-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -258,6 +251,23 @@
     }
     .ai-status.error { background: rgba(239, 68, 68, 0.15); border-color: var(--expense); color: #fecaca; }
 
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #14532d;
+      color: #dcfce7;
+      border: 1px solid #22c55e;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
     footer {
       text-align: center;
       margin-top: 28px;
@@ -283,7 +293,6 @@
       <button class="icon-btn" id="openSettingsBtn">⚙️ Settings</button>
     </header>
 
-    <!-- Summary -->
     <div class="summary-grid">
       <div class="stat-card">
         <div class="stat-label">Income</div>
@@ -299,7 +308,6 @@
       </div>
     </div>
 
-    <!-- Primary Actions -->
     <div class="action-grid">
       <button class="btn btn-primary" id="uploadTriggerBtn">📸 Upload Screenshot</button>
       <button class="btn btn-manual" id="manualEntryBtn">✍️ Manual Entry</button>
@@ -308,7 +316,6 @@
 
     <button class="btn btn-excel" id="exportExcelBtn">📊 Download Excel Report (.xlsx)</button>
 
-    <!-- Filters -->
     <div class="filters">
       <input type="text" id="searchInput" placeholder="Search merchant, notes..." />
       <input type="month" id="monthFilter" />
@@ -319,13 +326,14 @@
       </select>
     </div>
 
-    <!-- Transactions -->
     <div class="tx-list" id="txList"></div>
 
     <footer>
       Smart Hisab &bull; Built by <span>Kannu Jaat</span>
     </footer>
   </div>
+
+  <div class="toast" id="toast">✅ Saved!</div>
 
   <!-- Confirmation / Manual Entry Modal -->
   <div class="modal-backdrop" id="entryModal">
@@ -341,7 +349,7 @@
         <img id="ssPreview" alt="Screenshot preview" />
       </div>
 
-      <form id="entryForm">
+      <form id="entryForm" novalidate>
         <input type="hidden" id="editId" />
         <div class="type-toggle">
           <button type="button" class="type-btn active-expense" id="btnTypeExpense">📉 Expense</button>
@@ -351,17 +359,17 @@
         <div class="form-row">
           <div class="form-group">
             <label>Amount (₹) *</label>
-            <input type="number" step="0.01" id="fAmount" required placeholder="0.00" />
+            <input type="number" step="any" inputmode="decimal" id="fAmount" placeholder="0.00" />
           </div>
           <div class="form-group">
             <label>Date *</label>
-            <input type="date" id="fDate" required />
+            <input type="date" id="fDate" />
           </div>
         </div>
 
         <div class="form-group">
           <label>Paid To / Received From *</label>
-          <input type="text" id="fParty" required placeholder="e.g., Zomato, Petrol Pump, Client Name" />
+          <input type="text" id="fParty" placeholder="e.g., Zomato, Petrol Pump, Client Name" />
         </div>
 
         <div class="form-row">
@@ -398,7 +406,7 @@
 
         <div class="form-row" style="margin-top: 14px;">
           <button type="button" class="btn btn-ghost" id="cancelEntryBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="saveEntryBtn">✅ Confirm & Save</button>
+          <button type="button" class="btn btn-primary" id="saveEntryBtn">✅ Confirm & Save</button>
         </div>
       </form>
     </div>
@@ -445,29 +453,51 @@
     const SHARE_CACHE = 'smart-hisab-share-v1';
     const SHARED_IMAGE_KEY = '/shared-screenshot-img';
 
-    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"apiKey":"","model":"gemini-3.5-flash-lite"}');
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let transactions = safeLoad(STORAGE_KEY, []);
+    if (!Array.isArray(transactions)) transactions = [];
+
+    let settings = safeLoad(SETTINGS_KEY, { apiKey: '', model: 'gemini-3.5-flash-lite' });
     if (!settings.model || settings.model === 'gemini-2.5-flash' || settings.model === 'gemini-2.0-flash') {
       settings.model = 'gemini-3.5-flash-lite';
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
     }
 
     let currentType = 'expense';
     let pendingBase64 = null;
     let pendingMime = null;
 
-    // DOM refs
     const entryModal = document.getElementById('entryModal');
     const settingsModal = document.getElementById('settingsModal');
     const aiStatus = document.getElementById('aiStatus');
     const previewBox = document.getElementById('previewBox');
     const ssPreview = document.getElementById('ssPreview');
     const txList = document.getElementById('txList');
+    const toast = document.getElementById('toast');
 
-    // Default date helper
     const todayStr = () => new Date().toISOString().split('T')[0];
 
-    // Prevent accidental refresh when confirmation modal is open
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+    }
+
+    function showModalStatus(msg, isError = false) {
+      aiStatus.textContent = msg;
+      aiStatus.className = isError ? 'ai-status error' : 'ai-status';
+      aiStatus.style.display = 'block';
+    }
+
     window.addEventListener('beforeunload', (e) => {
       if (entryModal.classList.contains('open')) {
         e.preventDefault();
@@ -475,14 +505,12 @@
       }
     });
 
-    // Register Service Worker for PWA & Android Share Target
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(console.error);
       });
     }
 
-    // Check if opened via Android Share Menu
     async function checkSharedScreenshot() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('shared') === '1') {
@@ -521,10 +549,10 @@
       if (tx) {
         setType(tx.type);
         document.getElementById('fAmount').value = tx.amount;
-        document.getElementById('fDate').value = tx.date;
-        document.getElementById('fParty').value = tx.party;
-        document.getElementById('fCategory').value = tx.category;
-        document.getElementById('fMode').value = tx.mode;
+        document.getElementById('fDate').value = tx.date || todayStr();
+        document.getElementById('fParty').value = tx.party || '';
+        document.getElementById('fCategory').value = tx.category || 'General';
+        document.getElementById('fMode').value = tx.mode || 'UPI';
         document.getElementById('fNotes').value = tx.notes || '';
       } else {
         setType('expense');
@@ -543,7 +571,6 @@
     document.getElementById('closeEntryModal').onclick = closeEntry;
     document.getElementById('cancelEntryBtn').onclick = closeEntry;
 
-    // Upload Screenshot Trigger
     document.getElementById('uploadTriggerBtn').onclick = () => document.getElementById('ssFileInput').click();
     document.getElementById('ssFileInput').onchange = (e) => {
       const file = e.target.files[0];
@@ -568,15 +595,11 @@
 
     async function extractWithGemini(base64Data, mimeType) {
       if (!settings.apiKey) {
-        aiStatus.textContent = '⚠️ Gemini API Key not set. Open Settings to add free key, or fill manually.';
-        aiStatus.className = 'ai-status error';
-        aiStatus.style.display = 'block';
+        showModalStatus('⚠️ Gemini API Key not set. Open Settings to add free key, or fill manually.', true);
         return;
       }
 
-      aiStatus.textContent = '🤖 AI analyzing screenshot (amount, date, notes)...';
-      aiStatus.className = 'ai-status';
-      aiStatus.style.display = 'block';
+      showModalStatus('🤖 AI analyzing screenshot (amount, date, notes)...', false);
 
       const prompt = `Extract payment details from this Indian UPI/Bank payment screenshot.
 Return ONLY valid JSON with these exact keys:
@@ -614,32 +637,50 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         const parsed = JSON.parse(rawText);
 
         setType(parsed.type === 'income' ? 'income' : 'expense');
-        if (parsed.amount) document.getElementById('fAmount').value = parsed.amount;
-        if (parsed.date) document.getElementById('fDate').value = parsed.date;
+        if (parsed.amount !== undefined && parsed.amount !== null) {
+          document.getElementById('fAmount').value = String(parsed.amount).replace(/[^\d.]/g, '');
+        }
+        if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date))) {
+          document.getElementById('fDate').value = parsed.date;
+        } else {
+          document.getElementById('fDate').value = todayStr();
+        }
         if (parsed.party) document.getElementById('fParty').value = parsed.party;
         if (parsed.category) document.getElementById('fCategory').value = parsed.category;
         if (parsed.mode) document.getElementById('fMode').value = parsed.mode;
         if (parsed.notes) document.getElementById('fNotes').value = parsed.notes;
 
-        aiStatus.textContent = '✅ Details detected! Verify below and click Confirm & Save.';
+        showModalStatus('✅ Details detected! Verify below and click Confirm & Save.', false);
       } catch (err) {
-        aiStatus.textContent = '❌ Auto-detect failed: ' + err.message + '. You can fill manually.';
-        aiStatus.className = 'ai-status error';
+        showModalStatus('❌ Auto-detect failed: ' + err.message + '. You can fill manually.', true);
       }
     }
 
-    // Save Transaction
-    document.getElementById('entryForm').onsubmit = (e) => {
-      e.preventDefault();
+    function handleSaveTransaction() {
+      const amountVal = parseFloat(document.getElementById('fAmount').value);
+      const dateVal = document.getElementById('fDate').value || todayStr();
+      const partyVal = document.getElementById('fParty').value.trim();
+
+      if (isNaN(amountVal) || amountVal <= 0) {
+        showModalStatus('⚠️ Please enter a valid Amount (greater than 0).', true);
+        document.getElementById('fAmount').focus();
+        return;
+      }
+      if (!partyVal) {
+        showModalStatus('⚠️ Please enter Paid To / Received From name.', true);
+        document.getElementById('fParty').focus();
+        return;
+      }
+
       const editId = document.getElementById('editId').value;
       const entry = {
         id: editId || Date.now().toString(),
         type: currentType,
-        amount: parseFloat(document.getElementById('fAmount').value) || 0,
-        date: document.getElementById('fDate').value,
-        party: document.getElementById('fParty').value.trim(),
-        category: document.getElementById('fCategory').value,
-        mode: document.getElementById('fMode').value,
+        amount: amountVal,
+        date: dateVal,
+        party: partyVal,
+        category: document.getElementById('fCategory').value || 'General',
+        mode: document.getElementById('fMode').value || 'UPI',
         notes: document.getElementById('fNotes').value.trim()
       };
 
@@ -649,14 +690,28 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         transactions.unshift(entry);
       }
 
-      saveAndRender();
+      const savedOk = saveAndRender();
       closeEntry();
+      showToast(savedOk ? '✅ Transaction Saved!' : '⚠️ Saved for session (Storage blocked)');
+    }
+
+    document.getElementById('saveEntryBtn').onclick = handleSaveTransaction;
+    document.getElementById('entryForm').onsubmit = (e) => {
+      e.preventDefault();
+      handleSaveTransaction();
     };
 
     function saveAndRender() {
-      transactions.sort((a, b) => (b.date || '').localeCompare(a.date || '') || Number(b.id) - Number(a.id));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      transactions.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || Number(b.id) - Number(a.id));
+      let savedOk = true;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      } catch (err) {
+        savedOk = false;
+        alert('Storage error: ' + err.message);
+      }
       renderList();
+      return savedOk;
     }
 
     function getFilteredTransactions() {
@@ -666,7 +721,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
 
       return transactions.filter(tx => {
         if (t !== 'all' && tx.type !== t) return false;
-        if (m && !(tx.date || '').startsWith(m)) return false;
+        if (m && !String(tx.date || '').startsWith(m)) return false;
         if (q) {
           const hay = `${tx.party} ${tx.category} ${tx.mode} ${tx.notes}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -680,8 +735,9 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       let inc = 0, exp = 0;
 
       filtered.forEach(tx => {
-        if (tx.type === 'income') inc += tx.amount;
-        else exp += tx.amount;
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') inc += amt;
+        else exp += amt;
       });
 
       document.getElementById('totalIncome').textContent = '₹' + inc.toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -698,12 +754,12 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         <div class="tx-card ${tx.type}">
           <div class="tx-info">
             <div class="tx-party">${escapeHtml(tx.party)}</div>
-            <div class="tx-meta">${tx.date} &bull; ${escapeHtml(tx.category)} &bull; ${escapeHtml(tx.mode)}</div>
+            <div class="tx-meta">${escapeHtml(tx.date)} &bull; ${escapeHtml(tx.category)} &bull; ${escapeHtml(tx.mode)}</div>
             ${tx.notes ? `<div class="tx-notes">${escapeHtml(tx.notes)}</div>` : ''}
           </div>
           <div class="tx-right">
             <div class="tx-amount ${tx.type === 'income' ? 'val-inc' : 'val-exp'}">
-              ${tx.type === 'income' ? '+' : '-'}₹${tx.amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+              ${tx.type === 'income' ? '+' : '-'}₹${(Number(tx.amount) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
             </div>
             <div class="tx-actions">
               <button class="mini-btn" onclick="editTx('${tx.id}')">Edit</button>
@@ -730,12 +786,10 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       }
     };
 
-    // Filters live update
     document.getElementById('searchInput').oninput = renderList;
     document.getElementById('monthFilter').onchange = renderList;
     document.getElementById('typeFilter').onchange = renderList;
 
-    // Excel Export
     document.getElementById('exportExcelBtn').onclick = () => {
       const data = getFilteredTransactions();
       if (!data.length) return alert('Export karne ke liye koi data nahi hai.');
@@ -752,8 +806,8 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         'Notes': tx.notes
       }));
 
-      const totalInc = data.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-      const totalExp = data.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const totalInc = data.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const totalExp = data.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
       rows.push({});
       rows.push({
         'Party / Description': 'TOTAL',
@@ -769,7 +823,6 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       XLSX.writeFile(wb, `Smart_Hisab_Kannu_Jaat_${m}.xlsx`);
     };
 
-    // Settings Modal
     document.getElementById('openSettingsBtn').onclick = () => {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
       document.getElementById('modelSelect').value = settings.model || 'gemini-3.5-flash-lite';
@@ -780,12 +833,15 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
     document.getElementById('saveSettingsBtn').onclick = () => {
       settings.apiKey = document.getElementById('apiKeyInput').value.trim();
       settings.model = document.getElementById('modelSelect').value;
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      settingsModal.classList.remove('open');
-      alert('Settings saved!');
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        settingsModal.classList.remove('open');
+        showToast('💾 Settings Saved!');
+      } catch (err) {
+        alert('Settings save error: ' + err.message);
+      }
     };
 
-    // JSON Backup & Restore
     document.getElementById('backupJsonBtn').onclick = () => {
       const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -805,7 +861,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           if (!Array.isArray(parsed)) throw new Error('Invalid backup file');
           transactions = parsed;
           saveAndRender();
-          alert('Backup restored successfully!');
+          showToast('✅ Backup Restored!');
           settingsModal.classList.remove('open');
         } catch (err) {
           alert('Restore failed: ' + err.message);
@@ -823,7 +879,6 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       }
     };
 
-    // Init
     renderList();
     checkSharedScreenshot();
   </script>
