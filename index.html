@@ -420,8 +420,8 @@
       <div class="form-group">
         <label>Gemini Model</label>
         <select id="modelSelect">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
         </select>
       </div>
 
@@ -446,7 +446,12 @@
     const SHARED_IMAGE_KEY = '/shared-screenshot-img';
 
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"apiKey":"","model":"gemini-2.5-flash"}');
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"apiKey":"","model":"gemini-3.5-flash-lite"}');
+    if (!settings.model || settings.model === 'gemini-2.5-flash' || settings.model === 'gemini-2.0-flash') {
+      settings.model = 'gemini-3.5-flash-lite';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
     let currentType = 'expense';
     let pendingBase64 = null;
     let pendingMime = null;
@@ -459,7 +464,7 @@
     const ssPreview = document.getElementById('ssPreview');
     const txList = document.getElementById('txList');
 
-    // Default month filter to current month
+    // Default date helper
     const todayStr = () => new Date().toISOString().split('T')[0];
 
     // Prevent accidental refresh when confirmation modal is open
@@ -587,7 +592,7 @@ Return ONLY valid JSON with these exact keys:
 If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received from" or "Credited", type is "income".`;
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model || 'gemini-2.5-flash'}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model || 'gemini-3.5-flash-lite'}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -767,7 +772,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
     // Settings Modal
     document.getElementById('openSettingsBtn').onclick = () => {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
-      document.getElementById('modelSelect').value = settings.model || 'gemini-2.5-flash';
+      document.getElementById('modelSelect').value = settings.model || 'gemini-3.5-flash-lite';
       settingsModal.classList.add('open');
     };
     document.getElementById('closeSettingsModal').onclick = () => settingsModal.classList.remove('open');
