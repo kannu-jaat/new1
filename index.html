@@ -271,7 +271,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .pkpi {
       border-radius: 10px;
@@ -286,9 +286,29 @@
     .pkpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .pkpi-val { font-size: 1rem; font-weight: 800; margin-top: 3px; }
 
+    .smart-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: #bae6fd;
+    }
+    .smart-bar select {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
     .table-wrap {
       overflow-x: auto;
-      max-height: 46vh;
+      max-height: 44vh;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -405,7 +425,7 @@
     </div>
     <input type="file" id="ssFileInput" accept="image/*" hidden />
 
-    <button class="btn btn-excel" id="exportExcelBtn">📊 Preview & Download Pro Excel (.xlsx)</button>
+    <button class="btn btn-excel" id="exportExcelBtn">📊 Preview & Download Smart Excel (.xlsx)</button>
 
     <div class="filters">
       <input type="text" id="searchInput" placeholder="Search merchant, notes..." />
@@ -507,7 +527,7 @@
   <div class="modal-backdrop" id="excelPreviewModal">
     <div class="modal modal-wide">
       <div class="modal-header">
-        <div class="modal-title">📊 Pro Excel Report Preview</div>
+        <div class="modal-title">📊 Dynamic Smart Excel Preview</div>
         <button class="mini-btn" id="closePreviewModal">✕ Close</button>
       </div>
 
@@ -535,13 +555,26 @@
         </div>
       </div>
 
+      <div class="smart-bar">
+        <span>✨ <b>Editable Excel:</b> Niche nayi row type karte hi Auto S.No., Auto Type (Income/Expense), Auto Colours &amp; Live Totals chalenge!</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <label for="extraRowsSelect" style="font-weight:700;">Extra Smart Rows:</label>
+          <select id="extraRowsSelect">
+            <option value="50">50 Rows</option>
+            <option value="100" selected>100 Rows</option>
+            <option value="200">200 Rows</option>
+            <option value="500">500 Rows</option>
+          </select>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table class="preview-table">
           <thead>
             <tr>
               <th>S.No</th>
               <th>Date</th>
-              <th>Type</th>
+              <th>Type (Auto)</th>
               <th>Party / Description</th>
               <th>Category</th>
               <th>Mode</th>
@@ -558,7 +591,7 @@
 
       <div class="form-row">
         <button type="button" class="btn btn-ghost" id="cancelPreviewBtn">Close</button>
-        <button type="button" class="btn btn-excel" id="confirmDownloadExcelBtn" style="margin-bottom:0;">⬇️ Download Pro Excel (.xlsx)</button>
+        <button type="button" class="btn btn-excel" id="confirmDownloadExcelBtn" style="margin-bottom:0;">⬇️ Download Dynamic Smart Excel (.xlsx)</button>
       </div>
     </div>
   </div>
@@ -948,9 +981,9 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
     document.getElementById('monthFilter').onchange = renderList;
     document.getElementById('typeFilter').onchange = renderList;
 
-    // =============================================
-    // PRO EXCEL REPORT: LIVE PREVIEW + EXCELJS EXPORT
-    // =============================================
+    // =========================================================
+    // DYNAMIC SMART EXCEL REPORT (PREVIEW + EDITABLE EXCELJS)
+    // =========================================================
     function getReportPeriodLabel() {
       const m = document.getElementById('monthFilter').value;
       if (!m) return 'All Records';
@@ -963,7 +996,6 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       const filtered = getFilteredTransactions();
       if (!filtered.length) return alert('Report banane ke liye koi data nahi hai.');
 
-      // Sort chronologically (Oldest -> Newest) so Running Balance flows accurately
       previewReportData = [...filtered].sort(
         (a, b) => String(a.date || '').localeCompare(String(b.date || '')) || Number(a.id) - Number(b.id)
       );
@@ -1004,7 +1036,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       document.getElementById('previewTableBody').innerHTML = bodyRows;
       document.getElementById('previewTableFoot').innerHTML = `
         <tr>
-          <td colspan="6" style="text-align:right;">GRAND TOTAL</td>
+          <td colspan="6" style="text-align:right;">CURRENT TOTAL (Live Top KPIs in Excel)</td>
           <td class="num">${fmtINR(totalInc)}</td>
           <td class="num">${fmtINR(totalExp)}</td>
           <td class="num">${fmtINR(netBal)}</td>
@@ -1024,15 +1056,17 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
 
       const btn = document.getElementById('confirmDownloadExcelBtn');
       const oldText = btn.textContent;
-      btn.textContent = '⏳ Generating Pro Excel...';
+      btn.textContent = '⏳ Building Dynamic Smart Excel...';
       btn.disabled = true;
 
       try {
+        const extraRows = parseInt(document.getElementById('extraRowsSelect').value, 10) || 100;
         const wb = new ExcelJS.Workbook();
         wb.creator = 'Smart Hisab — Kannu Jaat';
         wb.created = new Date();
+        wb.calcProperties.fullCalcOnLoad = true;
 
-        const ws = wb.addWorksheet('Hisab Report', {
+        const ws = wb.addWorksheet('Smart Hisab', {
           views: [{ state: 'frozen', ySplit: 7 }],
           pageSetup: {
             orientation: 'landscape',
@@ -1043,34 +1077,33 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           }
         });
 
-        const totalRows = previewReportData.length;
+        const totalDataRows = previewReportData.length;
         const firstDataRow = 8;
-        const lastDataRow = firstDataRow + totalRows - 1;
-        const grandTotalRow = lastDataRow + 1;
+        const lastDataRow = firstDataRow + totalDataRows - 1;
+        const lastSmartRow = lastDataRow + extraRows;
         const INR_FMT = '₹#,##0.00;[Red]-₹#,##0.00';
 
-        // Precompute cached formula values
         const totalInc = previewReportData.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const totalExp = previewReportData.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const netBal = totalInc - totalExp;
 
-        const thinBorder = {
-          top: { style: 'thin', color: { argb: 'FFD1D5DB' } },
-          left: { style: 'thin', color: { argb: 'FFD1D5DB' } },
-          bottom: { style: 'thin', color: { argb: 'FFD1D5DB' } },
-          right: { style: 'thin', color: { argb: 'FFD1D5DB' } }
+        const gridBorder = {
+          top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
         };
 
         // --- ROW 1: BRANDING BANNER ---
         ws.mergeCells('A1:J1');
         const titleCell = ws.getCell('A1');
-        titleCell.value = 'SMART HISAB — INCOME & EXPENSE REPORT';
+        titleCell.value = 'SMART HISAB — INCOME & EXPENSE LEDGER';
         titleCell.font = { name: 'Segoe UI', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
         titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F1A38' } };
         titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
         ws.getRow(1).height = 32;
 
-        // --- ROW 2: SUBTITLE & PERIOD ---
+        // --- ROW 2: SUBTITLE ---
         ws.mergeCells('A2:J2');
         const subCell = ws.getCell('A2');
         subCell.value = `Powered by Kannu Jaat   |   Period: ${getReportPeriodLabel()}   |   Generated: ${todayStr()}`;
@@ -1080,10 +1113,9 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         subCell.border = { bottom: { style: 'medium', color: { argb: 'FFFACC15' } } };
         ws.getRow(2).height = 22;
 
-        // Row 3 spacer
-        ws.getRow(3).height = 10;
+        ws.getRow(3).height = 8;
 
-        // --- ROWS 4-5: BASIC SUMMARY STRIP (LIVE FORMULAS) ---
+        // --- ROWS 4-5: FROZEN LIVE KPI SUMMARY (COVERS ALL SMART ROWS) ---
         ws.mergeCells('A4:B4'); ws.mergeCells('A5:B5');
         ws.mergeCells('C4:D4'); ws.mergeCells('C5:D5');
         ws.mergeCells('E4:G4'); ws.mergeCells('E5:G5');
@@ -1093,29 +1125,29 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
 
         const kpiConfig = [
           {
-            lRef: 'A4', vRef: 'A5', range: ['A','B'],
-            label: 'TOTAL INCOME',
-            val: { formula: `SUM(G${firstDataRow}:G${lastDataRow})`, result: totalInc },
+            lRef: 'A4', vRef: 'A5', range: ['A', 'B'],
+            label: 'TOTAL INCOME (LIVE)',
+            val: { formula: `SUM(G${firstDataRow}:G${lastSmartRow})`, result: totalInc },
             bg: 'FFDCFCE7', txt: 'FF166534', fmt: INR_FMT
           },
           {
-            lRef: 'C4', vRef: 'C5', range: ['C','D'],
-            label: 'TOTAL EXPENSE',
-            val: { formula: `SUM(H${firstDataRow}:H${lastDataRow})`, result: totalExp },
+            lRef: 'C4', vRef: 'C5', range: ['C', 'D'],
+            label: 'TOTAL EXPENSE (LIVE)',
+            val: { formula: `SUM(H${firstDataRow}:H${lastSmartRow})`, result: totalExp },
             bg: 'FFFEE2E2', txt: 'FF991B1B', fmt: INR_FMT
           },
           {
-            lRef: 'E4', vRef: 'E5', range: ['E','F','G'],
-            label: 'NET BALANCE',
+            lRef: 'E4', vRef: 'E5', range: ['E', 'F', 'G'],
+            label: 'NET BALANCE (LIVE)',
             val: { formula: 'A5-C5', result: netBal },
             bg: netBal >= 0 ? 'FFE0F2FE' : 'FFFEE2E2',
             txt: netBal >= 0 ? 'FF075985' : 'FF991B1B',
             fmt: INR_FMT
           },
           {
-            lRef: 'H4', vRef: 'H5', range: ['H','I','J'],
-            label: 'TOTAL TRANSACTIONS',
-            val: { formula: `COUNTA(D${firstDataRow}:D${lastDataRow})`, result: totalRows },
+            lRef: 'H4', vRef: 'H5', range: ['H', 'I', 'J'],
+            label: 'TOTAL ENTRIES (LIVE)',
+            val: { formula: `COUNT(A${firstDataRow}:A${lastSmartRow})`, result: totalDataRows },
             bg: 'FFF1F5F9', txt: 'FF1E293B', fmt: '#,##0'
           }
         ];
@@ -1146,12 +1178,18 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           });
         });
 
-        // Row 6 spacer
-        ws.getRow(6).height = 10;
+        // --- ROW 6: HELPER TIP BAR ---
+        ws.mergeCells('A6:J6');
+        const tipCell = ws.getCell('A6');
+        tipCell.value = '💡 Smart Sheet: Niche nayi row me sirf Date, Party aur Income/Expense amount daalein — S.No, Type, Colours, Running Balance & Top Totals apne aap update honge!';
+        tipCell.font = { name: 'Segoe UI', size: 9, italic: true, color: { argb: 'FF1E3A8A' } };
+        tipCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF9C3' } };
+        tipCell.alignment = { vertical: 'middle', horizontal: 'center' };
+        ws.getRow(6).height = 20;
 
         // --- ROW 7: TABLE HEADERS ---
         const headers = [
-          'S.No', 'Date', 'Type', 'Party / Description', 'Category',
+          'S.No (Auto)', 'Date', 'Type (Auto)', 'Party / Description', 'Category',
           'Payment Mode', 'Income (₹)', 'Expense (₹)', 'Running Balance (₹)', 'Notes'
         ];
         const headerRow = ws.getRow(7);
@@ -1172,107 +1210,201 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           };
         });
 
-        // --- ROWS 8+: TRANSACTION RECORDS WITH LIVE RUNNING BALANCE ---
-        let runningBal = 0;
-        previewReportData.forEach((tx, idx) => {
-          const rNum = firstDataRow + idx;
-          const isInc = tx.type === 'income';
-          const amt = Number(tx.amount) || 0;
-          runningBal += isInc ? amt : -amt;
+        // --- ROWS 8 TO lastSmartRow: DATA + SMART EDITABLE BLANK ROWS ---
+        const catValidation = {
+          type: 'list',
+          allowBlank: true,
+          formulae: ['"General,Food & Dining,Travel & Fuel,Shopping,Bills & Recharge,Business,Salary / Income,Transfer,Medical,Other"']
+        };
+        const modeValidation = {
+          type: 'list',
+          allowBlank: true,
+          formulae: ['"UPI,Cash,Bank Transfer,Card"']
+        };
 
-          const balFormula = idx === 0
-            ? `G${rNum}-H${rNum}`
-            : `I${rNum - 1}+G${rNum}-H${rNum}`;
+        let runningBal = 0;
+        const totalSheetRows = totalDataRows + extraRows;
+
+        for (let idx = 0; idx < totalSheetRows; idx++) {
+          const rNum = firstDataRow + idx;
+          const tx = idx < totalDataRows ? previewReportData[idx] : null;
+          const isInc = tx ? tx.type === 'income' : false;
+          const amt = tx ? (Number(tx.amount) || 0) : null;
+          if (tx) runningBal += isInc ? amt : -amt;
+
+          // Live dynamic formulas that work for both existing AND newly typed rows
+          const snoFormula = `IF(AND(D${rNum}="",G${rNum}="",H${rNum}=""),"",MAX($A$7:A${rNum - 1})+1)`;
+          const typeFormula = `IF(AND(ISNUMBER(G${rNum}),G${rNum}>0),IF(AND(ISNUMBER(H${rNum}),H${rNum}>0),"CHECK","INCOME"),IF(AND(ISNUMBER(H${rNum}),H${rNum}>0),"EXPENSE",""))`;
+          const balFormula = `IF(AND(G${rNum}="",H${rNum}=""),"",SUM($G$${firstDataRow}:G${rNum})-SUM($H$${firstDataRow}:H${rNum}))`;
 
           const row = ws.getRow(rNum);
-          row.values = [
-            idx + 1,
-            tx.date || '',
-            isInc ? 'INCOME' : 'EXPENSE',
-            tx.party || '',
-            tx.category || 'General',
-            tx.mode || 'UPI',
-            isInc ? amt : null,
-            !isInc ? amt : null,
-            { formula: balFormula, result: runningBal },
-            tx.notes || ''
-          ];
           row.height = 21;
 
-          const isEven = idx % 2 === 1;
-          const baseBg = isEven ? 'FFF8FAFC' : 'FFFFFFFF';
+          row.getCell(1).value = { formula: snoFormula, result: tx ? (idx + 1) : '' };
+          row.getCell(2).value = tx ? (tx.date || '') : null;
+          row.getCell(3).value = { formula: typeFormula, result: tx ? (isInc ? 'INCOME' : 'EXPENSE') : '' };
+          row.getCell(4).value = tx ? (tx.party || '') : null;
+          row.getCell(5).value = tx ? (tx.category || 'General') : null;
+          row.getCell(6).value = tx ? (tx.mode || 'UPI') : null;
+          row.getCell(7).value = (tx && isInc) ? amt : null;
+          row.getCell(8).value = (tx && !isInc) ? amt : null;
+          row.getCell(9).value = { formula: balFormula, result: tx ? runningBal : '' };
+          row.getCell(10).value = tx ? (tx.notes || '') : null;
 
-          row.eachCell({ includeEmpty: true }, (cell, colNum) => {
-            if (colNum > 10) return;
+          // Dropdowns for easy manual editing in Excel
+          row.getCell(5).dataValidation = catValidation;
+          row.getCell(6).dataValidation = modeValidation;
+
+          for (let colNum = 1; colNum <= 10; colNum++) {
+            const cell = row.getCell(colNum);
             cell.font = { name: 'Segoe UI', size: 10, color: { argb: 'FF0F172A' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: baseBg } };
-            cell.border = thinBorder;
+            cell.border = gridBorder;
             cell.alignment = {
               vertical: 'middle',
               horizontal: [1, 2, 3, 6].includes(colNum) ? 'center' : ([7, 8, 9].includes(colNum) ? 'right' : 'left')
             };
-
-            if (colNum === 3) {
-              cell.font = { name: 'Segoe UI', size: 9, bold: true, color: { argb: isInc ? 'FF166534' : 'FF991B1B' } };
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isInc ? 'FFDCFCE7' : 'FFFEE2E2' } };
-            }
-            if (colNum === 7 && isInc) {
+            if ([7, 8, 9].includes(colNum)) {
               cell.numFmt = INR_FMT;
-              cell.font = { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF15803D' } };
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' } };
             }
-            if (colNum === 8 && !isInc) {
-              cell.numFmt = INR_FMT;
-              cell.font = { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FFB91C1C' } };
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' } };
+            if (colNum === 2) {
+              cell.numFmt = 'yyyy-mm-dd';
             }
-            if (colNum === 9) {
-              cell.numFmt = INR_FMT;
-              cell.font = { name: 'Segoe UI', size: 10, bold: true, color: { argb: runningBal >= 0 ? 'FF0369A1' : 'FFB91C1C' } };
-            }
-          });
-        });
-
-        // --- GRAND TOTAL ROW ---
-        const totalRow = ws.getRow(grandTotalRow);
-        totalRow.height = 26;
-        ws.mergeCells(`A${grandTotalRow}:F${grandTotalRow}`);
-        totalRow.getCell(1).value = 'GRAND TOTAL';
-        totalRow.getCell(7).value = { formula: `SUM(G${firstDataRow}:G${lastDataRow})`, result: totalInc };
-        totalRow.getCell(8).value = { formula: `SUM(H${firstDataRow}:H${lastDataRow})`, result: totalExp };
-        totalRow.getCell(9).value = { formula: `G${grandTotalRow}-H${grandTotalRow}`, result: netBal };
-        totalRow.getCell(10).value = 'Net Balance';
-
-        for (let col = 1; col <= 10; col++) {
-          const c = totalRow.getCell(col);
-          c.font = { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF0F1A38' } };
-          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF08A' } };
-          c.border = {
-            top: { style: 'medium', color: { argb: 'FF0F1A38' } },
-            bottom: { style: 'double', color: { argb: 'FF0F1A38' } },
-            left: { style: 'thin', color: { argb: 'FF94A3B8' } },
-            right: { style: 'thin', color: { argb: 'FF94A3B8' } }
-          };
-          if (col === 1) c.alignment = { vertical: 'middle', horizontal: 'right' };
-          else if ([7, 8, 9].includes(col)) {
-            c.alignment = { vertical: 'middle', horizontal: 'right' };
-            c.numFmt = INR_FMT;
-          } else {
-            c.alignment = { vertical: 'middle', horizontal: 'center' };
           }
         }
 
-        // Built-in Excel Auto-Filter on Table Header
+        // --- NATIVE EXCEL CONDITIONAL FORMATTING (AUTO COLOURS FOR NEW & EDITED ROWS) ---
+        // 1. Zebra Striping only on filled rows
+        ws.addConditionalFormatting({
+          ref: `A${firstDataRow}:J${lastSmartRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`AND(MOD(ROW(),2)=1,$A${firstDataRow}<>"")`],
+              priority: 10,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' }, bgColor: { argb: 'FFF8FAFC' } }
+              }
+            }
+          ]
+        });
+
+        // 2. Type Column Auto Badges (INCOME = Green, EXPENSE = Red, CHECK = Yellow)
+        ws.addConditionalFormatting({
+          ref: `C${firstDataRow}:C${lastSmartRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`C${firstDataRow}="INCOME"`],
+              priority: 1,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' }, bgColor: { argb: 'FFDCFCE7' } },
+                font: { name: 'Segoe UI', size: 9, bold: true, color: { argb: 'FF166534' } }
+              }
+            },
+            {
+              type: 'expression',
+              formulae: [`C${firstDataRow}="EXPENSE"`],
+              priority: 2,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' }, bgColor: { argb: 'FFFEE2E2' } },
+                font: { name: 'Segoe UI', size: 9, bold: true, color: { argb: 'FF991B1B' } }
+              }
+            },
+            {
+              type: 'expression',
+              formulae: [`C${firstDataRow}="CHECK"`],
+              priority: 3,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF08A' }, bgColor: { argb: 'FFFEF08A' } },
+                font: { name: 'Segoe UI', size: 9, bold: true, color: { argb: 'FF9A3412' } }
+              }
+            }
+          ]
+        });
+
+        // 3. Income Column Auto Green Highlight
+        ws.addConditionalFormatting({
+          ref: `G${firstDataRow}:G${lastSmartRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`AND(ISNUMBER(G${firstDataRow}),G${firstDataRow}>0)`],
+              priority: 4,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' }, bgColor: { argb: 'FFF0FDF4' } },
+                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF15803D' } }
+              }
+            }
+          ]
+        });
+
+        // 4. Expense Column Auto Red Highlight
+        ws.addConditionalFormatting({
+          ref: `H${firstDataRow}:H${lastSmartRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`AND(ISNUMBER(H${firstDataRow}),H${firstDataRow}>0)`],
+              priority: 5,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' }, bgColor: { argb: 'FFFEF2F2' } },
+                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FFB91C1C' } }
+              }
+            }
+          ]
+        });
+
+        // 5. Running Balance Auto Blue (>=0) / Red (<0)
+        ws.addConditionalFormatting({
+          ref: `I${firstDataRow}:I${lastSmartRow}`,
+          rules: [
+            {
+              type: 'expression',
+              formulae: [`AND(ISNUMBER(I${firstDataRow}),I${firstDataRow}>=0)`],
+              priority: 6,
+              style: {
+                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF0369A1' } }
+              }
+            },
+            {
+              type: 'expression',
+              formulae: [`AND(ISNUMBER(I${firstDataRow}),I${firstDataRow}<0)`],
+              priority: 7,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' }, bgColor: { argb: 'FFFEF2F2' } },
+                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FFB91C1C' } }
+              }
+            }
+          ]
+        });
+
+        // 6. Top Net Balance KPI Auto Color Flip (Red if negative)
+        ws.addConditionalFormatting({
+          ref: 'E4:G5',
+          rules: [
+            {
+              type: 'expression',
+              formulae: ['$E$5<0'],
+              priority: 8,
+              style: {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' }, bgColor: { argb: 'FFFEE2E2' } },
+                font: { bold: true, color: { argb: 'FF991B1B' } }
+              }
+            }
+          ]
+        });
+
+        // Built-in Excel Auto-Filter across full smart range
         ws.autoFilter = {
           from: { row: 7, column: 1 },
-          to: { row: lastDataRow, column: 10 }
+          to: { row: lastSmartRow, column: 10 }
         };
 
-        // Auto-Fit Column Widths
-        const minWidths = [7, 13, 11, 24, 17, 14, 15, 15, 18, 24];
+        // Auto-Fit Column Widths based on headers & actual data
+        const minWidths = [12, 13, 13, 25, 18, 15, 16, 16, 20, 26];
         ws.columns.forEach((col, i) => {
           let maxLen = minWidths[i] || 14;
-          for (let r = 7; r <= grandTotalRow; r++) {
+          for (let r = 7; r <= lastDataRow; r++) {
             const val = ws.getRow(r).getCell(i + 1).value;
             let txt = '';
             if (val && typeof val === 'object' && val.result !== undefined) txt = String(val.result) + '   ';
@@ -1296,7 +1428,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         setTimeout(() => URL.revokeObjectURL(url), 1500);
 
         excelPreviewModal.classList.remove('open');
-        showToast('📊 Pro Excel Report Downloaded!');
+        showToast('📊 Dynamic Smart Excel Downloaded!');
       } catch (err) {
         alert('Excel generation failed: ' + err.message);
       } finally {
