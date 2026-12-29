@@ -39,7 +39,8 @@
       align-items: center;
       padding: 12px 0 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      gap: 10px;
     }
     .brand h1 {
       font-size: 1.35rem;
@@ -58,6 +59,21 @@
       text-transform: uppercase;
       margin-top: 2px;
     }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .offline-pill {
+      display: none;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid var(--expense);
+      color: #fca5a5;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
     .icon-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -70,6 +86,33 @@
       transition: 0.2s;
     }
     .icon-btn:hover { border-color: var(--primary-bright); }
+
+    /* Pending Queue Banner */
+    .pending-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pending-banner:hover { background: rgba(250, 204, 21, 0.18); }
+    .pending-banner-text { font-size: 0.88rem; font-weight: 700; color: #fef08a; }
+    .pending-banner-sub { font-size: 0.74rem; color: #fde68a; margin-top: 2px; opacity: 0.9; }
+    .pending-badge {
+      background: var(--accent);
+      color: #070d1f;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
 
     .summary-grid {
       display: grid;
@@ -100,19 +143,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       padding: 13px 14px;
       border: none;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, var(--primary), #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
     .btn-manual { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
     .btn-excel { background: #14532d; border: 1px solid #22c55e; color: #dcfce7; width: 100%; margin-bottom: 18px; padding: 11px; }
+    .btn-warn { background: rgba(250, 204, 21, 0.16); border: 1px solid var(--accent); color: #fef08a; }
+    .btn-tg { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
     .btn-danger { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
     .btn-ghost { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); }
 
@@ -190,14 +236,12 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 480px;
+      max-width: 490px;
       max-height: 92vh;
       overflow-y: auto;
       padding: 18px;
     }
-    .modal.modal-wide {
-      max-width: 960px;
-    }
+    .modal.modal-wide { max-width: 960px; }
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -206,7 +250,7 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .modal-title { font-size: 1.1rem; font-weight: 800; }
+    .modal-title { font-size: 1.08rem; font-weight: 800; }
 
     .type-toggle {
       display: grid;
@@ -229,6 +273,21 @@
     .form-group { margin-bottom: 11px; }
     .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: auto; accent-color: var(--primary-bright); transform: scale(1.15); }
+    .checkbox-row span { font-size: 0.84rem; color: #e2e8f0; }
 
     .preview-box {
       display: none;
@@ -238,14 +297,26 @@
       padding: 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
+      position: relative;
     }
-    .preview-box img { max-height: 170px; max-width: 100%; border-radius: 8px; object-fit: contain; }
+    .preview-box img { max-height: 165px; max-width: 100%; border-radius: 8px; object-fit: contain; }
+    .rescan-btn {
+      margin-top: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--primary-bright);
+      color: var(--primary-bright);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .ai-status {
       display: none;
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin-bottom: 12px;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid var(--primary-bright);
@@ -254,18 +325,82 @@
     }
     .ai-status.error { background: rgba(239, 68, 68, 0.15); border-color: var(--expense); color: #fecaca; }
 
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 14px 0 8px;
+    }
+    .helper-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* Pending Queue Cards */
+    .queue-list { display: flex; flex-direction: column; gap: 10px; }
+    .queue-card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .queue-thumb {
+      width: 58px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #070d1f;
+      flex-shrink: 0;
+    }
+    .queue-meta { flex: 1; min-width: 0; }
+    .queue-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .queue-actions { display: flex; gap: 6px; margin-top: 8px; }
+
     /* Excel Report Preview Styles */
     .excel-banner {
       background: linear-gradient(135deg, #0b132b, #1e3a8a);
       border: 1px solid #3b82f6;
       border-bottom: 3px solid var(--accent);
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 13px 16px;
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .excel-banner h3 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+    .excel-banner h3 { font-size: 1.02rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
     .excel-banner p { font-size: 0.78rem; color: var(--accent); margin-top: 4px; font-weight: 600; }
+
+    .preview-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      background: #0b1533;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .preview-filter-bar label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .preview-filter-bar input,
+    .preview-filter-bar select {
+      padding: 7px 9px;
+      font-size: 0.82rem;
+    }
 
     .preview-kpis {
       display: grid;
@@ -300,15 +435,11 @@
       font-size: 0.8rem;
       color: #bae6fd;
     }
-    .smart-bar select {
-      width: auto;
-      padding: 5px 10px;
-      font-size: 0.82rem;
-    }
+    .smart-bar select { width: auto; padding: 5px 10px; font-size: 0.82rem; }
 
     .table-wrap {
       overflow-x: auto;
-      max-height: 44vh;
+      max-height: 40vh;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -371,11 +502,13 @@
       border: 1px solid #22c55e;
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       z-index: 200;
       display: none;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
     }
 
     footer {
@@ -391,6 +524,8 @@
       .filters input { grid-column: 1 / -1; }
       .stat-val { font-size: 1rem; }
       .preview-kpis { grid-template-columns: repeat(2, 1fr); }
+      .form-row-3 { grid-template-columns: 1fr 1fr; }
+      .form-row-3 button:last-child { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -401,8 +536,20 @@
         <h1>Smart Hisab</h1>
         <span class="brand-tag">⚡ Powered by Kannu Jaat</span>
       </div>
-      <button class="icon-btn" id="openSettingsBtn">⚙️ Settings</button>
+      <div class="header-right">
+        <span class="offline-pill" id="offlinePill">📡 Offline</span>
+        <button class="icon-btn" id="openSettingsBtn">⚙️ Settings</button>
+      </div>
     </header>
+
+    <!-- Pending Screenshot Queue Banner -->
+    <div class="pending-banner" id="pendingBanner">
+      <div>
+        <div class="pending-banner-text">📥 Pending Screenshots Ready for Confirmation</div>
+        <div class="pending-banner-sub">Tap to review, scan &amp; confirm saved screenshots</div>
+      </div>
+      <span class="pending-badge" id="pendingCountBadge">0 Pending</span>
+    </div>
 
     <div class="summary-grid">
       <div class="stat-card">
@@ -425,7 +572,7 @@
     </div>
     <input type="file" id="ssFileInput" accept="image/*" hidden />
 
-    <button class="btn btn-excel" id="exportExcelBtn">📊 Preview & Download Smart Excel (.xlsx)</button>
+    <button class="btn btn-excel" id="exportExcelBtn">📊 Preview &amp; Download Smart Excel (.xlsx)</button>
 
     <div class="filters">
       <input type="text" id="searchInput" placeholder="Search merchant, notes..." />
@@ -458,6 +605,9 @@
 
       <div class="preview-box" id="previewBox">
         <img id="ssPreview" alt="Screenshot preview" />
+        <div>
+          <button type="button" class="rescan-btn" id="rescanAiBtn">🔄 Scan / Re-scan with AI</button>
+        </div>
       </div>
 
       <form id="entryForm" novalidate>
@@ -511,15 +661,27 @@
         </div>
 
         <div class="form-group">
-          <label>Notes / Caption / UTR</label>
+          <label>Notes / Caption / UTR <span style="color:#38bdf8;font-weight:400;">(Type freely — AI won't overwrite)</span></label>
           <textarea id="fNotes" rows="2" placeholder="Optional caption or reference note..."></textarea>
         </div>
 
-        <div class="form-row" style="margin-top: 14px;">
+        <div class="form-row-3" id="entryBtnRow" style="margin-top: 14px;">
           <button type="button" class="btn btn-ghost" id="cancelEntryBtn">Cancel</button>
-          <button type="button" class="btn btn-primary" id="saveEntryBtn">✅ Confirm & Save</button>
+          <button type="button" class="btn btn-warn" id="saveLaterBtn" style="display:none;">⏳ Later</button>
+          <button type="button" class="btn btn-primary" id="saveEntryBtn">✅ Confirm &amp; Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Pending Queue Modal -->
+  <div class="modal-backdrop" id="pendingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📥 Pending Screenshots Queue</div>
+        <button class="mini-btn" id="closePendingModal">✕ Close</button>
+      </div>
+      <div class="queue-list" id="pendingList"></div>
     </div>
   </div>
 
@@ -534,6 +696,43 @@
       <div class="excel-banner">
         <h3>SMART HISAB — INCOME &amp; EXPENSE REPORT</h3>
         <p id="previewSubtitle">Powered by Kannu Jaat</p>
+      </div>
+
+      <!-- Dedicated Excel Date / Month / Range Selector -->
+      <div class="preview-filter-bar">
+        <div>
+          <label for="pPeriodMode">Report Period</label>
+          <select id="pPeriodMode">
+            <option value="all">All Time</option>
+            <option value="month">Specific Month</option>
+            <option value="date">Single Date</option>
+            <option value="range">Custom Date Range</option>
+          </select>
+        </div>
+        <div id="pMonthWrap" style="display:none;">
+          <label for="pMonthInput">Select Month</label>
+          <input type="month" id="pMonthInput" />
+        </div>
+        <div id="pDateWrap" style="display:none;">
+          <label for="pDateInput">Select Date</label>
+          <input type="date" id="pDateInput" />
+        </div>
+        <div id="pFromWrap" style="display:none;">
+          <label for="pFromInput">From Date</label>
+          <input type="date" id="pFromInput" />
+        </div>
+        <div id="pToWrap" style="display:none;">
+          <label for="pToInput">To Date</label>
+          <input type="date" id="pToInput" />
+        </div>
+        <div>
+          <label for="pTypeFilter">Transaction Type</label>
+          <select id="pTypeFilter">
+            <option value="all">All (Income + Expense)</option>
+            <option value="income">Income Only</option>
+            <option value="expense">Expense Only</option>
+          </select>
+        </div>
       </div>
 
       <div class="preview-kpis">
@@ -556,7 +755,7 @@
       </div>
 
       <div class="smart-bar">
-        <span>✨ <b>Editable Excel:</b> Niche nayi row type karte hi Auto S.No., Auto Type (Income/Expense), Auto Colours &amp; Live Totals chalenge!</span>
+        <span>✨ <b>Editable Excel:</b> Niche nayi row type karte hi Auto S.No., Auto Type, Auto Colours &amp; Live Totals chalenge!</span>
         <div style="display:flex; align-items:center; gap:6px;">
           <label for="extraRowsSelect" style="font-weight:700;">Extra Smart Rows:</label>
           <select id="extraRowsSelect">
@@ -600,10 +799,11 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
-        <div class="modal-title">⚙️ Settings & Backup</div>
+        <div class="modal-title">⚙️ Settings &amp; Backup</div>
         <button class="mini-btn" id="closeSettingsModal">✕ Close</button>
       </div>
 
+      <div class="section-title" style="margin-top:0;">🤖 AI &amp; Screenshot Queue</div>
       <div class="form-group">
         <label>Gemini API Key (Free from aistudio.google.com)</label>
         <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
@@ -617,15 +817,47 @@
         </select>
       </div>
 
-      <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%; margin-bottom:18px;">💾 Save Settings</button>
+      <label class="checkbox-row">
+        <input type="checkbox" id="autoQueueCheck" />
+        <span><b>Auto-Queue Shared Screenshots:</b> Share karte hi direct Pending Queue me save ho (baad me ek saath confirm karein)</span>
+      </label>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+      <div class="section-title">✈️ Telegram Auto-Backup (Free Cloud Backup)</div>
+      <div class="form-group">
+        <label>Telegram Bot Token (from @BotFather)</label>
+        <input type="password" id="tgTokenInput" placeholder="123456789:ABCdef..." />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Telegram Chat ID (from @userinfobot)</label>
+          <input type="text" id="tgChatIdInput" placeholder="e.g., 987654321" />
+        </div>
+        <div class="form-group">
+          <label>Auto-Backup Schedule</label>
+          <select id="tgScheduleSelect">
+            <option value="off">Off</option>
+            <option value="weekly">Weekly (7 Days)</option>
+            <option value="monthly">Monthly (30 Days)</option>
+          </select>
+        </div>
+      </div>
+      <div class="helper-hint" id="tgLastBackupInfo" style="margin-bottom:10px;">Last Telegram Backup: Never</div>
+
+      <button class="btn btn-tg" id="sendTgNowBtn" style="width:100%; margin-bottom:12px;">📤 Send Backup to Telegram Now</button>
+
+      <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%; margin-bottom:16px;">💾 Save All Settings</button>
 
       <hr style="border:none; border-top:1px solid var(--border); margin-bottom:14px;" />
 
-      <div class="form-row" style="margin-bottom:10px;">
+      <div class="section-title" style="margin-top:0;">💾 Local Backup &amp; Restore</div>
+      <div class="form-row" style="margin-bottom:6px;">
         <button class="btn btn-ghost" id="backupJsonBtn">⬇️ Backup JSON</button>
         <button class="btn btn-ghost" id="restoreJsonTrigger">⬆️ Restore JSON</button>
         <input type="file" id="restoreJsonInput" accept="application/json" hidden />
       </div>
+      <div class="helper-hint" style="margin-bottom:14px;">Telegram me aayi .json backup file ko download karke yahin "Restore JSON" se poora data wapas la sakte hain.</div>
 
       <button class="btn btn-danger" id="clearAllBtn" style="width:100%;">🗑️ Clear All Records</button>
     </div>
@@ -649,7 +881,19 @@
     let transactions = safeLoad(STORAGE_KEY, []);
     if (!Array.isArray(transactions)) transactions = [];
 
-    let settings = safeLoad(SETTINGS_KEY, { apiKey: '', model: 'gemini-3.5-flash-lite' });
+    let settings = Object.assign(
+      {
+        apiKey: '',
+        model: 'gemini-3.5-flash-lite',
+        autoQueueShared: false,
+        tgBotToken: '',
+        tgChatId: '',
+        tgSchedule: 'off',
+        lastTgBackup: null
+      },
+      safeLoad(SETTINGS_KEY, {})
+    );
+
     if (!settings.model || settings.model === 'gemini-2.5-flash' || settings.model === 'gemini-2.0-flash') {
       settings.model = 'gemini-3.5-flash-lite';
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
@@ -658,16 +902,30 @@
     let currentType = 'expense';
     let pendingBase64 = null;
     let pendingMime = null;
+    let currentDataUrl = null;
+    let currentPendingId = null;
+    let aiRequestCounter = 0;
+    let tgBackupInFlight = false;
     let previewReportData = [];
 
+    // Tracks which fields the user manually typed/changed so AI NEVER overwrites them
+    const userEditedFields = new Set();
+
+    // DOM references
     const entryModal = document.getElementById('entryModal');
     const settingsModal = document.getElementById('settingsModal');
     const excelPreviewModal = document.getElementById('excelPreviewModal');
+    const pendingModal = document.getElementById('pendingModal');
     const aiStatus = document.getElementById('aiStatus');
     const previewBox = document.getElementById('previewBox');
     const ssPreview = document.getElementById('ssPreview');
     const txList = document.getElementById('txList');
     const toast = document.getElementById('toast');
+    const offlinePill = document.getElementById('offlinePill');
+    const pendingBanner = document.getElementById('pendingBanner');
+    const pendingCountBadge = document.getElementById('pendingCountBadge');
+    const pendingList = document.getElementById('pendingList');
+    const saveLaterBtn = document.getElementById('saveLaterBtn');
 
     const todayStr = () => new Date().toISOString().split('T')[0];
 
@@ -680,7 +938,7 @@
       toast.textContent = msg;
       toast.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2800);
     }
 
     function showModalStatus(msg, isError = false) {
@@ -688,6 +946,15 @@
       aiStatus.className = isError ? 'ai-status error' : 'ai-status';
       aiStatus.style.display = 'block';
     }
+
+    function updateOnlineStatus() {
+      offlinePill.style.display = navigator.onLine ? 'none' : 'inline-block';
+      if (navigator.onLine) {
+        checkAndRunAutoTgBackup();
+      }
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
 
     window.addEventListener('beforeunload', (e) => {
       if (entryModal.classList.contains('open')) {
@@ -702,6 +969,148 @@
       });
     }
 
+    // =========================================================
+    // INDEXEDDB FOR PENDING SCREENSHOT QUEUE (CONFIRM LATER)
+    // =========================================================
+    const IDB_NAME = 'SmartHisabQueueDB';
+    const IDB_STORE = 'pendingScreenshots';
+
+    function openQueueDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getAllPending() {
+      try {
+        const db = await openQueueDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function putPendingItem(item) {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deletePendingItem(id) {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function refreshPendingBanner() {
+      const items = await getAllPending();
+      if (items.length > 0) {
+        pendingBanner.style.display = 'flex';
+        pendingCountBadge.textContent = `${items.length} Pending`;
+      } else {
+        pendingBanner.style.display = 'none';
+      }
+      return items;
+    }
+
+    async function openPendingQueueModal() {
+      const items = await getAllPending();
+      if (!items.length) {
+        pendingList.innerHTML = `<div class="empty-state">Koi pending screenshot nahi hai.</div>`;
+      } else {
+        pendingList.innerHTML = items.map(item => {
+          const d = item.draft || {};
+          const when = new Date(item.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+          const summary = d.amount
+            ? `${d.type === 'income' ? '+' : '-'}₹${d.amount} • ${escapeHtml(d.party || 'Unknown')}`
+            : (item.scanned ? 'Scanned (Verify Details)' : '⏳ Waiting for AI Scan / Review');
+          return `
+            <div class="queue-card">
+              <img class="queue-thumb" src="${item.dataUrl}" alt="Pending SS" />
+              <div class="queue-meta">
+                <div class="queue-title">${summary}</div>
+                <div class="queue-sub">Saved: ${when}${d.notes ? ' • ' + escapeHtml(d.notes) : ''}</div>
+                <div class="queue-actions">
+                  <button class="mini-btn" style="color:#38bdf8;border-color:#38bdf8;" onclick="reviewPending('${item.id}')">✅ Review &amp; Confirm</button>
+                  <button class="mini-btn" onclick="removePending('${item.id}')">🗑️ Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      pendingModal.classList.add('open');
+    }
+
+    pendingBanner.onclick = openPendingQueueModal;
+    document.getElementById('closePendingModal').onclick = () => pendingModal.classList.remove('open');
+
+    window.reviewPending = async (id) => {
+      const items = await getAllPending();
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      pendingModal.classList.remove('open');
+
+      openEntryModal('📥 Confirm Queued Payment');
+      currentPendingId = item.id;
+      currentDataUrl = item.dataUrl;
+      pendingBase64 = item.dataUrl.split(',')[1];
+      pendingMime = item.mimeType || 'image/png';
+      ssPreview.src = item.dataUrl;
+      previewBox.style.display = 'block';
+      saveLaterBtn.style.display = 'flex';
+      updateEntryButtonRowLayout();
+
+      const d = item.draft || {};
+      if (d.type) setType(d.type, false);
+      if (d.amount) { document.getElementById('fAmount').value = d.amount; userEditedFields.add('amount'); }
+      if (d.date) { document.getElementById('fDate').value = d.date; userEditedFields.add('date'); }
+      if (d.party) { document.getElementById('fParty').value = d.party; userEditedFields.add('party'); }
+      if (d.category) { document.getElementById('fCategory').value = d.category; userEditedFields.add('category'); }
+      if (d.mode) { document.getElementById('fMode').value = d.mode; userEditedFields.add('mode'); }
+      if (d.notes) { document.getElementById('fNotes').value = d.notes; userEditedFields.add('notes'); }
+
+      if (!item.scanned && navigator.onLine && settings.apiKey) {
+        extractWithGemini(pendingBase64, pendingMime);
+      } else if (!navigator.onLine) {
+        showModalStatus('📡 Offline mode — fill details manually or wait for internet to AI scan.', true);
+      } else if (item.scanned) {
+        showModalStatus('✅ Saved draft loaded. Verify & click Confirm & Save.', false);
+      }
+    };
+
+    window.removePending = async (id) => {
+      if (!confirm('Delete this pending screenshot?')) return;
+      await deletePendingItem(id);
+      await refreshPendingBanner();
+      openPendingQueueModal();
+    };
+
+    // =========================================================
+    // SHARED SCREENSHOT HANDLER (ANDROID SHARE MENU)
+    // =========================================================
     async function checkSharedScreenshot() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('shared') === '1') {
@@ -712,7 +1121,7 @@
           if (response) {
             const blob = await response.blob();
             await cache.delete(SHARED_IMAGE_KEY);
-            handleImageBlob(blob);
+            handleImageBlob(blob, true);
           }
         } catch (err) {
           console.error('Failed reading shared screenshot:', err);
@@ -720,25 +1129,57 @@
       }
     }
 
-    function setType(type) {
+    // =========================================================
+    // SMART FIELD OVERWRITE PROTECTION (NOTES & OTHER FIELDS)
+    // =========================================================
+    const trackedInputs = [
+      ['fAmount', 'amount'],
+      ['fDate', 'date'],
+      ['fParty', 'party'],
+      ['fCategory', 'category'],
+      ['fMode', 'mode'],
+      ['fNotes', 'notes']
+    ];
+    trackedInputs.forEach(([elId, fieldKey]) => {
+      const el = document.getElementById(elId);
+      el.addEventListener('input', () => userEditedFields.add(fieldKey));
+      el.addEventListener('change', () => userEditedFields.add(fieldKey));
+    });
+
+    function setType(type, isUserAction = true) {
       currentType = type;
+      if (isUserAction) userEditedFields.add('type');
       document.getElementById('btnTypeExpense').className = 'type-btn' + (type === 'expense' ? ' active-expense' : '');
       document.getElementById('btnTypeIncome').className = 'type-btn' + (type === 'income' ? ' active-income' : '');
     }
 
-    document.getElementById('btnTypeExpense').onclick = () => setType('expense');
-    document.getElementById('btnTypeIncome').onclick = () => setType('income');
+    document.getElementById('btnTypeExpense').onclick = () => setType('expense', true);
+    document.getElementById('btnTypeIncome').onclick = () => setType('income', true);
+
+    function updateEntryButtonRowLayout() {
+      const row = document.getElementById('entryBtnRow');
+      row.className = saveLaterBtn.style.display === 'none' ? 'form-row' : 'form-row-3';
+    }
 
     function openEntryModal(modeTitle = 'Manual Entry', tx = null) {
+      aiRequestCounter++; // cancel any in-flight AI write
+      userEditedFields.clear();
+      currentPendingId = null;
+      currentDataUrl = null;
+      pendingBase64 = null;
+      pendingMime = null;
+
       document.getElementById('modalTitle').textContent = modeTitle;
       document.getElementById('entryForm').reset();
       document.getElementById('editId').value = tx ? tx.id : '';
       aiStatus.style.display = 'none';
       aiStatus.className = 'ai-status';
       previewBox.style.display = 'none';
+      saveLaterBtn.style.display = 'none';
+      updateEntryButtonRowLayout();
 
       if (tx) {
-        setType(tx.type);
+        setType(tx.type, false);
         document.getElementById('fAmount').value = tx.amount;
         document.getElementById('fDate').value = tx.date || todayStr();
         document.getElementById('fParty').value = tx.party || '';
@@ -746,16 +1187,19 @@
         document.getElementById('fMode').value = tx.mode || 'UPI';
         document.getElementById('fNotes').value = tx.notes || '';
       } else {
-        setType('expense');
+        setType('expense', false);
         document.getElementById('fDate').value = todayStr();
       }
       entryModal.classList.add('open');
     }
 
     function closeEntry() {
+      aiRequestCounter++;
       entryModal.classList.remove('open');
       pendingBase64 = null;
       pendingMime = null;
+      currentDataUrl = null;
+      currentPendingId = null;
     }
 
     document.getElementById('manualEntryBtn').onclick = () => openEntryModal('✍️ Manual Entry');
@@ -765,32 +1209,96 @@
     document.getElementById('uploadTriggerBtn').onclick = () => document.getElementById('ssFileInput').click();
     document.getElementById('ssFileInput').onchange = (e) => {
       const file = e.target.files[0];
-      if (file) handleImageBlob(file);
+      if (file) handleImageBlob(file, false);
       e.target.value = '';
     };
 
-    function handleImageBlob(blob) {
-      openEntryModal('📸 Confirm Detected Payment');
+    function handleImageBlob(blob, fromShare = false) {
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         const dataUrl = reader.result;
+        const mimeType = blob.type || 'image/png';
+
+        // Auto-Queue Mode when shared from Android Share Menu
+        if (fromShare && settings.autoQueueShared) {
+          try {
+            await putPendingItem({
+              id: 'q_' + Date.now(),
+              createdAt: Date.now(),
+              dataUrl,
+              mimeType,
+              scanned: false,
+              draft: {}
+            });
+            await refreshPendingBanner();
+            showToast('📥 Screenshot saved to Pending Queue!');
+          } catch (err) {
+            alert('Queue save failed: ' + err.message);
+          }
+          return;
+        }
+
+        openEntryModal('📸 Confirm Detected Payment');
+        currentDataUrl = dataUrl;
         ssPreview.src = dataUrl;
         previewBox.style.display = 'block';
+        saveLaterBtn.style.display = 'flex';
+        updateEntryButtonRowLayout();
 
         pendingBase64 = dataUrl.split(',')[1];
-        pendingMime = blob.type || 'image/png';
+        pendingMime = mimeType;
         extractWithGemini(pendingBase64, pendingMime);
       };
       reader.readAsDataURL(blob);
     }
 
+    // Save current screenshot + draft into Pending Queue for confirming later
+    saveLaterBtn.onclick = async () => {
+      if (!currentDataUrl) return;
+      try {
+        const item = {
+          id: currentPendingId || ('q_' + Date.now()),
+          createdAt: Date.now(),
+          dataUrl: currentDataUrl,
+          mimeType: pendingMime || 'image/png',
+          scanned: Boolean(document.getElementById('fAmount').value || document.getElementById('fParty').value),
+          draft: {
+            type: currentType,
+            amount: document.getElementById('fAmount').value,
+            date: document.getElementById('fDate').value,
+            party: document.getElementById('fParty').value.trim(),
+            category: document.getElementById('fCategory').value,
+            mode: document.getElementById('fMode').value,
+            notes: document.getElementById('fNotes').value.trim()
+          }
+        };
+        await putPendingItem(item);
+        await refreshPendingBanner();
+        closeEntry();
+        showToast('⏳ Saved to Pending Queue! Confirm anytime.');
+      } catch (err) {
+        alert('Could not save to Pending Queue: ' + err.message);
+      }
+    };
+
+    document.getElementById('rescanAiBtn').onclick = () => {
+      if (pendingBase64 && pendingMime) {
+        extractWithGemini(pendingBase64, pendingMime);
+      }
+    };
+
     async function extractWithGemini(base64Data, mimeType) {
+      if (!navigator.onLine) {
+        showModalStatus('📡 Offline — Tap "⏳ Later" to save in Pending Queue, or fill details manually.', true);
+        return;
+      }
       if (!settings.apiKey) {
         showModalStatus('⚠️ Gemini API Key not set. Open Settings to add free key, or fill manually.', true);
         return;
       }
 
-      showModalStatus('🤖 AI analyzing screenshot (amount, date, notes)...', false);
+      const reqToken = ++aiRequestCounter;
+      showModalStatus('🤖 AI analyzing screenshot... (Aap Notes me likh sakte ho, overwrite nahi hoga)', false);
 
       const prompt = `Extract payment details from this Indian UPI/Bank payment screenshot.
 Return ONLY valid JSON with these exact keys:
@@ -823,31 +1331,55 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'API Error');
+        if (reqToken !== aiRequestCounter || !entryModal.classList.contains('open')) return;
 
         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
         const parsed = JSON.parse(rawText);
 
-        setType(parsed.type === 'income' ? 'income' : 'expense');
-        if (parsed.amount !== undefined && parsed.amount !== null) {
+        // Apply AI results ONLY to fields the user has NOT manually edited
+        if (!userEditedFields.has('type')) {
+          setType(parsed.type === 'income' ? 'income' : 'expense', false);
+        }
+        if (!userEditedFields.has('amount') && parsed.amount !== undefined && parsed.amount !== null) {
           document.getElementById('fAmount').value = String(parsed.amount).replace(/[^\d.]/g, '');
         }
-        if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date))) {
-          document.getElementById('fDate').value = parsed.date;
-        } else {
-          document.getElementById('fDate').value = todayStr();
+        if (!userEditedFields.has('date')) {
+          if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date))) {
+            document.getElementById('fDate').value = parsed.date;
+          } else {
+            document.getElementById('fDate').value = todayStr();
+          }
         }
-        if (parsed.party) document.getElementById('fParty').value = parsed.party;
-        if (parsed.category) document.getElementById('fCategory').value = parsed.category;
-        if (parsed.mode) document.getElementById('fMode').value = parsed.mode;
-        if (parsed.notes) document.getElementById('fNotes').value = parsed.notes;
+        if (!userEditedFields.has('party') && parsed.party) {
+          document.getElementById('fParty').value = parsed.party;
+        }
+        if (!userEditedFields.has('category') && parsed.category) {
+          document.getElementById('fCategory').value = parsed.category;
+        }
+        if (!userEditedFields.has('mode') && parsed.mode) {
+          document.getElementById('fMode').value = parsed.mode;
+        }
 
-        showModalStatus('✅ Details detected! Verify below and click Confirm & Save.', false);
+        // Strict Notes Overwrite Protection:
+        const notesEl = document.getElementById('fNotes');
+        const notesKept = userEditedFields.has('notes') || notesEl.value.trim().length > 0;
+        if (!notesKept && parsed.notes) {
+          notesEl.value = parsed.notes;
+        }
+
+        showModalStatus(
+          notesKept
+            ? '✅ Details detected! Aapke likhe hue Notes safe hain — verify & save karein.'
+            : '✅ Details detected! Verify below and click Confirm & Save.',
+          false
+        );
       } catch (err) {
-        showModalStatus('❌ Auto-detect failed: ' + err.message + '. You can fill manually.', true);
+        if (reqToken !== aiRequestCounter) return;
+        showModalStatus('❌ Auto-detect failed: ' + err.message + '. Fill manually or tap "⏳ Later".', true);
       }
     }
 
-    function handleSaveTransaction() {
+    async function handleSaveTransaction() {
       const amountVal = parseFloat(document.getElementById('fAmount').value);
       const dateVal = document.getElementById('fDate').value || todayStr();
       const partyVal = document.getElementById('fParty').value.trim();
@@ -881,9 +1413,17 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         transactions.unshift(entry);
       }
 
+      const pendingToDelete = currentPendingId;
       const savedOk = saveAndRender();
       closeEntry();
+
+      if (pendingToDelete) {
+        await deletePendingItem(pendingToDelete).catch(() => {});
+        await refreshPendingBanner();
+      }
+
       showToast(savedOk ? '✅ Transaction Saved!' : '⚠️ Saved for session (Storage blocked)');
+      checkAndRunAutoTgBackup();
     }
 
     document.getElementById('saveEntryBtn').onclick = handleSaveTransaction;
@@ -982,21 +1522,165 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
     document.getElementById('typeFilter').onchange = renderList;
 
     // =========================================================
-    // DYNAMIC SMART EXCEL REPORT (PREVIEW + EDITABLE EXCELJS)
+    // TELEGRAM BOT AUTO-BACKUP (WEEKLY / MONTHLY / MANUAL)
     // =========================================================
-    function getReportPeriodLabel() {
-      const m = document.getElementById('monthFilter').value;
-      if (!m) return 'All Records';
-      const [yr, mo] = m.split('-');
-      const d = new Date(Number(yr), Number(mo) - 1, 1);
-      return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    async function sendTelegramBackup(isAuto = false) {
+      if (tgBackupInFlight) return;
+      const token = (settings.tgBotToken || '').trim();
+      const chatId = (settings.tgChatId || '').trim();
+
+      if (!token || !chatId) {
+        if (!isAuto) alert('Pehle Settings me Telegram Bot Token aur Chat ID save karein.');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!isAuto) alert('Internet off hai. Online hone par backup bhej sakte hain.');
+        return;
+      }
+      if (!transactions.length) {
+        if (!isAuto) alert('Backup bhejne ke liye abhi koi transaction nahi hai.');
+        return;
+      }
+
+      tgBackupInFlight = true;
+      const btn = document.getElementById('sendTgNowBtn');
+      const oldText = btn.textContent;
+      if (!isAuto) { btn.textContent = '⏳ Sending to Telegram...'; btn.disabled = true; }
+
+      try {
+        const totalInc = transactions.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalExp = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const netBal = totalInc - totalExp;
+
+        const fileName = `Smart_Hisab_Backup_${todayStr()}.json`;
+        const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
+        const formData = new FormData();
+        formData.append('chat_id', chatId);
+        formData.append('document', blob, fileName);
+        formData.append(
+          'caption',
+          `📊 Smart Hisab Backup (${isAuto ? 'Auto ' + settings.tgSchedule : 'Manual'})\n` +
+          `📅 Date: ${todayStr()}\n` +
+          `📝 Entries: ${transactions.length}\n` +
+          `📈 Income: ${fmtINR(totalInc)}\n` +
+          `📉 Expense: ${fmtINR(totalExp)}\n` +
+          `💰 Balance: ${fmtINR(netBal)}\n\n` +
+          `Restore: Download this JSON → Smart Hisab Settings → Restore JSON`
+        );
+
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendDocument`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.description || 'Telegram API Error');
+
+        settings.lastTgBackup = Date.now();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        updateTgLastBackupLabel();
+        showToast(isAuto ? '☁️ Auto-Backup sent to Telegram!' : '✅ Backup sent to Telegram!');
+      } catch (err) {
+        if (!isAuto) alert('Telegram Backup Failed: ' + err.message);
+      } finally {
+        tgBackupInFlight = false;
+        if (!isAuto) { btn.textContent = oldText; btn.disabled = false; }
+      }
     }
 
-    function openExcelPreview() {
-      const filtered = getFilteredTransactions();
-      if (!filtered.length) return alert('Report banane ke liye koi data nahi hai.');
+    function checkAndRunAutoTgBackup() {
+      if (!navigator.onLine || !transactions.length) return;
+      if (!settings.tgBotToken || !settings.tgChatId) return;
+      if (settings.tgSchedule !== 'weekly' && settings.tgSchedule !== 'monthly') return;
 
-      previewReportData = [...filtered].sort(
+      const intervalDays = settings.tgSchedule === 'weekly' ? 7 : 30;
+      const lastTs = Number(settings.lastTgBackup) || 0;
+      const elapsedDays = (Date.now() - lastTs) / (1000 * 60 * 60 * 24);
+
+      if (!lastTs || elapsedDays >= intervalDays) {
+        sendTelegramBackup(true);
+      }
+    }
+
+    function updateTgLastBackupLabel() {
+      const el = document.getElementById('tgLastBackupInfo');
+      if (!settings.lastTgBackup) {
+        el.textContent = 'Last Telegram Backup: Never';
+      } else {
+        el.textContent = 'Last Telegram Backup: ' + new Date(settings.lastTgBackup).toLocaleString('en-IN');
+      }
+    }
+
+    document.getElementById('sendTgNowBtn').onclick = () => {
+      // Save live inputs before sending
+      settings.tgBotToken = document.getElementById('tgTokenInput').value.trim();
+      settings.tgChatId = document.getElementById('tgChatIdInput').value.trim();
+      settings.tgSchedule = document.getElementById('tgScheduleSelect').value;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      sendTelegramBackup(false);
+    };
+
+    // =========================================================
+    // DYNAMIC SMART EXCEL REPORT (PREVIEW WITH DATE/RANGE PICKER)
+    // =========================================================
+    const pPeriodMode = document.getElementById('pPeriodMode');
+    const pMonthInput = document.getElementById('pMonthInput');
+    const pDateInput = document.getElementById('pDateInput');
+    const pFromInput = document.getElementById('pFromInput');
+    const pToInput = document.getElementById('pToInput');
+    const pTypeFilter = document.getElementById('pTypeFilter');
+
+    function syncPreviewFilterVisibility() {
+      const mode = pPeriodMode.value;
+      document.getElementById('pMonthWrap').style.display = mode === 'month' ? 'block' : 'none';
+      document.getElementById('pDateWrap').style.display = mode === 'date' ? 'block' : 'none';
+      document.getElementById('pFromWrap').style.display = mode === 'range' ? 'block' : 'none';
+      document.getElementById('pToWrap').style.display = mode === 'range' ? 'block' : 'none';
+    }
+
+    function getPreviewPeriodMeta() {
+      const mode = pPeriodMode.value;
+      if (mode === 'month' && pMonthInput.value) {
+        const [yr, mo] = pMonthInput.value.split('-');
+        const d = new Date(Number(yr), Number(mo) - 1, 1);
+        return {
+          label: d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
+          fileTag: pMonthInput.value
+        };
+      }
+      if (mode === 'date' && pDateInput.value) {
+        return { label: `Date: ${pDateInput.value}`, fileTag: pDateInput.value };
+      }
+      if (mode === 'range') {
+        const from = pFromInput.value || 'Start';
+        const to = pToInput.value || 'End';
+        return { label: `${from} to ${to}`, fileTag: `${from}_to_${to}` };
+      }
+      return { label: 'All Records', fileTag: 'All' };
+    }
+
+    function renderExcelPreviewData() {
+      syncPreviewFilterVisibility();
+      const mode = pPeriodMode.value;
+      const typeVal = pTypeFilter.value;
+      const mVal = pMonthInput.value;
+      const dVal = pDateInput.value;
+      const fromVal = pFromInput.value;
+      const toVal = pToInput.value;
+
+      const filtered = transactions.filter(tx => {
+        const txDate = String(tx.date || '');
+        if (typeVal !== 'all' && tx.type !== typeVal) return false;
+        if (mode === 'month' && mVal && !txDate.startsWith(mVal)) return false;
+        if (mode === 'date' && dVal && txDate !== dVal) return false;
+        if (mode === 'range') {
+          if (fromVal && txDate < fromVal) return false;
+          if (toVal && txDate > toVal) return false;
+        }
+        return true;
+      });
+
+      // Chronological order (Oldest -> Newest) for Running Balance
+      previewReportData = filtered.sort(
         (a, b) => String(a.date || '').localeCompare(String(b.date || '')) || Number(a.id) - Number(b.id)
       );
 
@@ -1024,8 +1708,9 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       }).join('');
 
       const netBal = totalInc - totalExp;
+      const meta = getPreviewPeriodMeta();
       document.getElementById('previewSubtitle').textContent =
-        `Powered by Kannu Jaat  •  Period: ${getReportPeriodLabel()}  •  Generated: ${todayStr()}`;
+        `Powered by Kannu Jaat  •  Period: ${meta.label}  •  Generated: ${todayStr()}`;
 
       document.getElementById('pTotalInc').textContent = fmtINR(totalInc);
       document.getElementById('pTotalExp').textContent = fmtINR(totalExp);
@@ -1033,23 +1718,52 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       document.getElementById('pNetBal').style.color = netBal >= 0 ? '#38bdf8' : '#ef4444';
       document.getElementById('pTotalCnt').textContent = previewReportData.length;
 
-      document.getElementById('previewTableBody').innerHTML = bodyRows;
-      document.getElementById('previewTableFoot').innerHTML = `
-        <tr>
-          <td colspan="6" style="text-align:right;">CURRENT TOTAL (Live Top KPIs in Excel)</td>
-          <td class="num">${fmtINR(totalInc)}</td>
-          <td class="num">${fmtINR(totalExp)}</td>
-          <td class="num">${fmtINR(netBal)}</td>
-          <td>Net Balance</td>
-        </tr>
-      `;
+      const dlBtn = document.getElementById('confirmDownloadExcelBtn');
+      if (!previewReportData.length) {
+        document.getElementById('previewTableBody').innerHTML =
+          `<tr><td colspan="10" style="text-align:center; padding:24px; color:#94a3b8;">Selected date/month me koi record nahi mila. Upar se filter badlein.</td></tr>`;
+        document.getElementById('previewTableFoot').innerHTML = '';
+        dlBtn.disabled = true;
+      } else {
+        document.getElementById('previewTableBody').innerHTML = bodyRows;
+        document.getElementById('previewTableFoot').innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align:right;">CURRENT TOTAL (Live Top KPIs in Excel)</td>
+            <td class="num">${fmtINR(totalInc)}</td>
+            <td class="num">${fmtINR(totalExp)}</td>
+            <td class="num">${fmtINR(netBal)}</td>
+            <td>Net Balance</td>
+          </tr>
+        `;
+        dlBtn.disabled = false;
+      }
+    }
 
+    function openExcelPreview() {
+      if (!transactions.length) return alert('Report banane ke liye abhi koi record nahi hai.');
+
+      const mainMonth = document.getElementById('monthFilter').value;
+      const mainType = document.getElementById('typeFilter').value;
+      const curMonth = todayStr().slice(0, 7);
+
+      pMonthInput.value = mainMonth || curMonth;
+      pDateInput.value = todayStr();
+      pFromInput.value = curMonth + '-01';
+      pToInput.value = todayStr();
+      pPeriodMode.value = mainMonth ? 'month' : 'all';
+      pTypeFilter.value = mainType || 'all';
+
+      renderExcelPreviewData();
       excelPreviewModal.classList.add('open');
     }
 
+    [pPeriodMode, pMonthInput, pDateInput, pFromInput, pToInput, pTypeFilter].forEach(el => {
+      el.addEventListener('change', renderExcelPreviewData);
+    });
+
     async function downloadProExcel() {
       if (typeof ExcelJS === 'undefined') {
-        alert('ExcelJS library load nahi hui. Internet connection check karke refresh karein.');
+        alert('ExcelJS library load nahi hui. Ek baar online hokar app open karein taaki offline cache save ho jaye.');
         return;
       }
       if (!previewReportData.length) return;
@@ -1061,6 +1775,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
 
       try {
         const extraRows = parseInt(document.getElementById('extraRowsSelect').value, 10) || 100;
+        const meta = getPreviewPeriodMeta();
         const wb = new ExcelJS.Workbook();
         wb.creator = 'Smart Hisab — Kannu Jaat';
         wb.created = new Date();
@@ -1106,7 +1821,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
         // --- ROW 2: SUBTITLE ---
         ws.mergeCells('A2:J2');
         const subCell = ws.getCell('A2');
-        subCell.value = `Powered by Kannu Jaat   |   Period: ${getReportPeriodLabel()}   |   Generated: ${todayStr()}`;
+        subCell.value = `Powered by Kannu Jaat   |   Period: ${meta.label}   |   Generated: ${todayStr()}`;
         subCell.font = { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FFFACC15' } };
         subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF162447' } };
         subCell.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -1115,7 +1830,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
 
         ws.getRow(3).height = 8;
 
-        // --- ROWS 4-5: FROZEN LIVE KPI SUMMARY (COVERS ALL SMART ROWS) ---
+        // --- ROWS 4-5: FROZEN LIVE KPI SUMMARY ---
         ws.mergeCells('A4:B4'); ws.mergeCells('A5:B5');
         ws.mergeCells('C4:D4'); ws.mergeCells('C5:D5');
         ws.mergeCells('E4:G4'); ws.mergeCells('E5:G5');
@@ -1210,7 +1925,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           };
         });
 
-        // --- ROWS 8 TO lastSmartRow: DATA + SMART EDITABLE BLANK ROWS ---
+        // --- ROWS 8 TO lastSmartRow ---
         const catValidation = {
           type: 'list',
           allowBlank: true,
@@ -1232,7 +1947,6 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           const amt = tx ? (Number(tx.amount) || 0) : null;
           if (tx) runningBal += isInc ? amt : -amt;
 
-          // Live dynamic formulas that work for both existing AND newly typed rows
           const snoFormula = `IF(AND(D${rNum}="",G${rNum}="",H${rNum}=""),"",MAX($A$7:A${rNum - 1})+1)`;
           const typeFormula = `IF(AND(ISNUMBER(G${rNum}),G${rNum}>0),IF(AND(ISNUMBER(H${rNum}),H${rNum}>0),"CHECK","INCOME"),IF(AND(ISNUMBER(H${rNum}),H${rNum}>0),"EXPENSE",""))`;
           const balFormula = `IF(AND(G${rNum}="",H${rNum}=""),"",SUM($G$${firstDataRow}:G${rNum})-SUM($H$${firstDataRow}:H${rNum}))`;
@@ -1251,7 +1965,6 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           row.getCell(9).value = { formula: balFormula, result: tx ? runningBal : '' };
           row.getCell(10).value = tx ? (tx.notes || '') : null;
 
-          // Dropdowns for easy manual editing in Excel
           row.getCell(5).dataValidation = catValidation;
           row.getCell(6).dataValidation = modeValidation;
 
@@ -1263,32 +1976,22 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
               vertical: 'middle',
               horizontal: [1, 2, 3, 6].includes(colNum) ? 'center' : ([7, 8, 9].includes(colNum) ? 'right' : 'left')
             };
-            if ([7, 8, 9].includes(colNum)) {
-              cell.numFmt = INR_FMT;
-            }
-            if (colNum === 2) {
-              cell.numFmt = 'yyyy-mm-dd';
-            }
+            if ([7, 8, 9].includes(colNum)) cell.numFmt = INR_FMT;
+            if (colNum === 2) cell.numFmt = 'yyyy-mm-dd';
           }
         }
 
-        // --- NATIVE EXCEL CONDITIONAL FORMATTING (AUTO COLOURS FOR NEW & EDITED ROWS) ---
-        // 1. Zebra Striping only on filled rows
+        // --- CONDITIONAL FORMATTING ---
         ws.addConditionalFormatting({
           ref: `A${firstDataRow}:J${lastSmartRow}`,
-          rules: [
-            {
-              type: 'expression',
-              formulae: [`AND(MOD(ROW(),2)=1,$A${firstDataRow}<>"")`],
-              priority: 10,
-              style: {
-                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' }, bgColor: { argb: 'FFF8FAFC' } }
-              }
-            }
-          ]
+          rules: [{
+            type: 'expression',
+            formulae: [`AND(MOD(ROW(),2)=1,$A${firstDataRow}<>"")`],
+            priority: 10,
+            style: { fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' }, bgColor: { argb: 'FFF8FAFC' } } }
+          }]
         });
 
-        // 2. Type Column Auto Badges (INCOME = Green, EXPENSE = Red, CHECK = Yellow)
         ws.addConditionalFormatting({
           ref: `C${firstDataRow}:C${lastSmartRow}`,
           rules: [
@@ -1322,39 +2025,32 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           ]
         });
 
-        // 3. Income Column Auto Green Highlight
         ws.addConditionalFormatting({
           ref: `G${firstDataRow}:G${lastSmartRow}`,
-          rules: [
-            {
-              type: 'expression',
-              formulae: [`AND(ISNUMBER(G${firstDataRow}),G${firstDataRow}>0)`],
-              priority: 4,
-              style: {
-                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' }, bgColor: { argb: 'FFF0FDF4' } },
-                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF15803D' } }
-              }
+          rules: [{
+            type: 'expression',
+            formulae: [`AND(ISNUMBER(G${firstDataRow}),G${firstDataRow}>0)`],
+            priority: 4,
+            style: {
+              fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' }, bgColor: { argb: 'FFF0FDF4' } },
+              font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF15803D' } }
             }
-          ]
+          }]
         });
 
-        // 4. Expense Column Auto Red Highlight
         ws.addConditionalFormatting({
           ref: `H${firstDataRow}:H${lastSmartRow}`,
-          rules: [
-            {
-              type: 'expression',
-              formulae: [`AND(ISNUMBER(H${firstDataRow}),H${firstDataRow}>0)`],
-              priority: 5,
-              style: {
-                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' }, bgColor: { argb: 'FFFEF2F2' } },
-                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FFB91C1C' } }
-              }
+          rules: [{
+            type: 'expression',
+            formulae: [`AND(ISNUMBER(H${firstDataRow}),H${firstDataRow}>0)`],
+            priority: 5,
+            style: {
+              fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' }, bgColor: { argb: 'FFFEF2F2' } },
+              font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FFB91C1C' } }
             }
-          ]
+          }]
         });
 
-        // 5. Running Balance Auto Blue (>=0) / Red (<0)
         ws.addConditionalFormatting({
           ref: `I${firstDataRow}:I${lastSmartRow}`,
           rules: [
@@ -1362,9 +2058,7 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
               type: 'expression',
               formulae: [`AND(ISNUMBER(I${firstDataRow}),I${firstDataRow}>=0)`],
               priority: 6,
-              style: {
-                font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF0369A1' } }
-              }
+              style: { font: { name: 'Segoe UI', size: 10, bold: true, color: { argb: 'FF0369A1' } } }
             },
             {
               type: 'expression',
@@ -1378,29 +2072,24 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           ]
         });
 
-        // 6. Top Net Balance KPI Auto Color Flip (Red if negative)
         ws.addConditionalFormatting({
           ref: 'E4:G5',
-          rules: [
-            {
-              type: 'expression',
-              formulae: ['$E$5<0'],
-              priority: 8,
-              style: {
-                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' }, bgColor: { argb: 'FFFEE2E2' } },
-                font: { bold: true, color: { argb: 'FF991B1B' } }
-              }
+          rules: [{
+            type: 'expression',
+            formulae: ['$E$5<0'],
+            priority: 8,
+            style: {
+              fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' }, bgColor: { argb: 'FFFEE2E2' } },
+              font: { bold: true, color: { argb: 'FF991B1B' } }
             }
-          ]
+          }]
         });
 
-        // Built-in Excel Auto-Filter across full smart range
         ws.autoFilter = {
           from: { row: 7, column: 1 },
           to: { row: lastSmartRow, column: 10 }
         };
 
-        // Auto-Fit Column Widths based on headers & actual data
         const minWidths = [12, 13, 13, 25, 18, 15, 16, 16, 20, 26];
         ws.columns.forEach((col, i) => {
           let maxLen = minWidths[i] || 14;
@@ -1414,16 +2103,14 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
           col.width = Math.min(maxLen, 42);
         });
 
-        // Download file
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const periodTag = document.getElementById('monthFilter').value || 'All';
         a.href = url;
-        a.download = `Smart_Hisab_Kannu_Jaat_${periodTag}.xlsx`;
+        a.download = `Smart_Hisab_Kannu_Jaat_${meta.fileTag}.xlsx`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
 
@@ -1442,10 +2129,17 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
     document.getElementById('cancelPreviewBtn').onclick = () => excelPreviewModal.classList.remove('open');
     document.getElementById('confirmDownloadExcelBtn').onclick = downloadProExcel;
 
-    // Settings Modal
+    // =========================================================
+    // SETTINGS & BACKUP MODAL
+    // =========================================================
     document.getElementById('openSettingsBtn').onclick = () => {
       document.getElementById('apiKeyInput').value = settings.apiKey || '';
       document.getElementById('modelSelect').value = settings.model || 'gemini-3.5-flash-lite';
+      document.getElementById('autoQueueCheck').checked = Boolean(settings.autoQueueShared);
+      document.getElementById('tgTokenInput').value = settings.tgBotToken || '';
+      document.getElementById('tgChatIdInput').value = settings.tgChatId || '';
+      document.getElementById('tgScheduleSelect').value = settings.tgSchedule || 'off';
+      updateTgLastBackupLabel();
       settingsModal.classList.add('open');
     };
     document.getElementById('closeSettingsModal').onclick = () => settingsModal.classList.remove('open');
@@ -1453,10 +2147,14 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
     document.getElementById('saveSettingsBtn').onclick = () => {
       settings.apiKey = document.getElementById('apiKeyInput').value.trim();
       settings.model = document.getElementById('modelSelect').value;
+      settings.autoQueueShared = document.getElementById('autoQueueCheck').checked;
+      settings.tgBotToken = document.getElementById('tgTokenInput').value.trim();
+      settings.tgChatId = document.getElementById('tgChatIdInput').value.trim();
+      settings.tgSchedule = document.getElementById('tgScheduleSelect').value;
       try {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         settingsModal.classList.remove('open');
-        showToast('💾 Settings Saved!');
+        showToast('💾 All Settings Saved!');
       } catch (err) {
         alert('Settings save error: ' + err.message);
       }
@@ -1499,8 +2197,12 @@ If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received 
       }
     };
 
+    // Init
+    updateOnlineStatus();
     renderList();
+    refreshPendingBanner();
     checkSharedScreenshot();
+    setTimeout(checkAndRunAutoTgBackup, 1800);
   </script>
 </body>
 </html>
