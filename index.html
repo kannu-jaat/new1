@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Hisab | Kannu Jaat</title>
+  <meta name="theme-color" content="#0b132b" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070d1f;
+      --bg-card: #0f1a38;
+      --bg-input: #162447;
+      --border: #233566;
+      --primary: #2563eb;
+      --primary-bright: #38bdf8;
+      --accent: #facc15;
+      --income: #22c55e;
+      --expense: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: linear-gradient(160deg, var(--bg-dark) 0%, #0b1533 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    /* Header & Branding */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, var(--primary-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.3px;
+    }
+    .brand-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--primary-bright); }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; word-break: break-word; }
+    .val-inc { color: var(--income); }
+    .val-exp { color: var(--expense); }
+    .val-bal { color: var(--primary-bright); }
+
+    /* Action Bar */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
+    .btn-manual { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
+    .btn-excel { background: #14532d; border: 1px solid #22c55e; color: #dcfce7; width: 100%; margin-bottom: 18px; padding: 11px; }
+    .btn-danger { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+    .btn-ghost { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); }
+
+    /* Filters */
+    .filters {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.9fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-bright); }
+
+    /* Transaction List */
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--expense);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tx-card.income { border-left-color: var(--income); }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-party { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .tx-notes { font-size: 0.82rem; color: #cbd5e1; margin-top: 4px; }
+    .tx-right { text-align: right; }
+    .tx-amount { font-weight: 800; font-size: 1.05rem; }
+    .tx-actions { margin-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
+    .mini-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { color: #fff; border-color: var(--primary-bright); }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; }
+
+    /* Type Switch */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .type-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .type-btn.active-expense { background: rgba(239, 68, 68, 0.2); border-color: var(--expense); color: #fca5a5; }
+    .type-btn.active-income { background: rgba(34, 197, 94, 0.2); border-color: var(--income); color: #86efac; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .preview-box {
+      display: none;
+      margin-bottom: 12px;
+      text-align: center;
+      background: #070d1f;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .preview-box img { max-height: 170px; max-width: 100%; border-radius: 8px; object-fit: contain; }
+
+    .ai-status {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--primary-bright);
+      color: #e0f2fe;
+      text-align: center;
+    }
+    .ai-status.error { background: rgba(239, 68, 68, 0.15); border-color: var(--expense); color: #fecaca; }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    footer span { color: var(--accent); font-weight: 700; }
+
+    @media (max-width: 520px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters input { grid-column: 1 / -1; }
+      .stat-val { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Smart Hisab</h1>
+        <span class="brand-tag">⚡ Powered by Kannu Jaat</span>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn">⚙️ Settings</button>
+    </header>
+
+    <!-- Summary -->
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Income</div>
+        <div class="stat-val val-inc" id="totalIncome">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Expense</div>
+        <div class="stat-val val-exp" id="totalExpense">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Balance</div>
+        <div class="stat-val val-bal" id="netBalance">₹0</div>
+      </div>
+    </div>
+
+    <!-- Primary Actions -->
+    <div class="action-grid">
+      <button class="btn btn-primary" id="uploadTriggerBtn">📸 Upload Screenshot</button>
+      <button class="btn btn-manual" id="manualEntryBtn">✍️ Manual Entry</button>
+    </div>
+    <input type="file" id="ssFileInput" accept="image/*" hidden />
+
+    <button class="btn btn-excel" id="exportExcelBtn">📊 Download Excel Report (.xlsx)</button>
+
+    <!-- Filters -->
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search merchant, notes..." />
+      <input type="month" id="monthFilter" />
+      <select id="typeFilter">
+        <option value="all">All Types</option>
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+    </div>
+
+    <!-- Transactions -->
+    <div class="tx-list" id="txList"></div>
+
+    <footer>
+      Smart Hisab &bull; Built by <span>Kannu Jaat</span>
+    </footer>
+  </div>
+
+  <!-- Confirmation / Manual Entry Modal -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Confirm Transaction</div>
+        <button class="mini-btn" id="closeEntryModal">✕ Close</button>
+      </div>
+
+      <div class="ai-status" id="aiStatus">🤖 AI reading payment screenshot...</div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="ssPreview" alt="Screenshot preview" />
+      </div>
+
+      <form id="entryForm">
+        <input type="hidden" id="editId" />
+        <div class="type-toggle">
+          <button type="button" class="type-btn active-expense" id="btnTypeExpense">📉 Expense</button>
+          <button type="button" class="type-btn" id="btnTypeIncome">📈 Income</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Amount (₹) *</label>
+            <input type="number" step="0.01" id="fAmount" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="fDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Paid To / Received From *</label>
+          <input type="text" id="fParty" required placeholder="e.g., Zomato, Petrol Pump, Client Name" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="fCategory">
+              <option value="General">General</option>
+              <option value="Food & Dining">Food & Dining</option>
+              <option value="Travel & Fuel">Travel & Fuel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills & Recharge">Bills & Recharge</option>
+              <option value="Business">Business</option>
+              <option value="Salary / Income">Salary / Income</option>
+              <option value="Transfer">Transfer</option>
+              <option value="Medical">Medical</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <select id="fMode">
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notes / Caption / UTR</label>
+          <textarea id="fNotes" rows="2" placeholder="Optional caption or reference note..."></textarea>
+        </div>
+
+        <div class="form-row" style="margin-top: 14px;">
+          <button type="button" class="btn btn-ghost" id="cancelEntryBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEntryBtn">✅ Confirm & Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Settings & Backup</div>
+        <button class="mini-btn" id="closeSettingsModal">✕ Close</button>
+      </div>
+
+      <div class="form-group">
+        <label>Gemini API Key (Free from aistudio.google.com)</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="form-group">
+        <label>Gemini Model</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%; margin-bottom:18px;">💾 Save Settings</button>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin-bottom:14px;" />
+
+      <div class="form-row" style="margin-bottom:10px;">
+        <button class="btn btn-ghost" id="backupJsonBtn">⬇️ Backup JSON</button>
+        <button class="btn btn-ghost" id="restoreJsonTrigger">⬆️ Restore JSON</button>
+        <input type="file" id="restoreJsonInput" accept="application/json" hidden />
+      </div>
+
+      <button class="btn btn-danger" id="clearAllBtn" style="width:100%;">🗑️ Clear All Records</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kj_smart_hisab_tx_v1';
+    const SETTINGS_KEY = 'kj_smart_hisab_settings_v1';
+    const SHARE_CACHE = 'smart-hisab-share-v1';
+    const SHARED_IMAGE_KEY = '/shared-screenshot-img';
+
+    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"apiKey":"","model":"gemini-2.5-flash"}');
+    let currentType = 'expense';
+    let pendingBase64 = null;
+    let pendingMime = null;
+
+    // DOM refs
+    const entryModal = document.getElementById('entryModal');
+    const settingsModal = document.getElementById('settingsModal');
+    const aiStatus = document.getElementById('aiStatus');
+    const previewBox = document.getElementById('previewBox');
+    const ssPreview = document.getElementById('ssPreview');
+    const txList = document.getElementById('txList');
+
+    // Default month filter to current month
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    // Prevent accidental refresh when confirmation modal is open
+    window.addEventListener('beforeunload', (e) => {
+      if (entryModal.classList.contains('open')) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Register Service Worker for PWA & Android Share Target
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    // Check if opened via Android Share Menu
+    async function checkSharedScreenshot() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('shared') === '1') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        try {
+          const cache = await caches.open(SHARE_CACHE);
+          const response = await cache.match(SHARED_IMAGE_KEY);
+          if (response) {
+            const blob = await response.blob();
+            await cache.delete(SHARED_IMAGE_KEY);
+            handleImageBlob(blob);
+          }
+        } catch (err) {
+          console.error('Failed reading shared screenshot:', err);
+        }
+      }
+    }
+
+    function setType(type) {
+      currentType = type;
+      document.getElementById('btnTypeExpense').className = 'type-btn' + (type === 'expense' ? ' active-expense' : '');
+      document.getElementById('btnTypeIncome').className = 'type-btn' + (type === 'income' ? ' active-income' : '');
+    }
+
+    document.getElementById('btnTypeExpense').onclick = () => setType('expense');
+    document.getElementById('btnTypeIncome').onclick = () => setType('income');
+
+    function openEntryModal(modeTitle = 'Manual Entry', tx = null) {
+      document.getElementById('modalTitle').textContent = modeTitle;
+      document.getElementById('entryForm').reset();
+      document.getElementById('editId').value = tx ? tx.id : '';
+      aiStatus.style.display = 'none';
+      aiStatus.className = 'ai-status';
+      previewBox.style.display = 'none';
+
+      if (tx) {
+        setType(tx.type);
+        document.getElementById('fAmount').value = tx.amount;
+        document.getElementById('fDate').value = tx.date;
+        document.getElementById('fParty').value = tx.party;
+        document.getElementById('fCategory').value = tx.category;
+        document.getElementById('fMode').value = tx.mode;
+        document.getElementById('fNotes').value = tx.notes || '';
+      } else {
+        setType('expense');
+        document.getElementById('fDate').value = todayStr();
+      }
+      entryModal.classList.add('open');
+    }
+
+    function closeEntry() {
+      entryModal.classList.remove('open');
+      pendingBase64 = null;
+      pendingMime = null;
+    }
+
+    document.getElementById('manualEntryBtn').onclick = () => openEntryModal('✍️ Manual Entry');
+    document.getElementById('closeEntryModal').onclick = closeEntry;
+    document.getElementById('cancelEntryBtn').onclick = closeEntry;
+
+    // Upload Screenshot Trigger
+    document.getElementById('uploadTriggerBtn').onclick = () => document.getElementById('ssFileInput').click();
+    document.getElementById('ssFileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) handleImageBlob(file);
+      e.target.value = '';
+    };
+
+    function handleImageBlob(blob) {
+      openEntryModal('📸 Confirm Detected Payment');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        ssPreview.src = dataUrl;
+        previewBox.style.display = 'block';
+
+        pendingBase64 = dataUrl.split(',')[1];
+        pendingMime = blob.type || 'image/png';
+        extractWithGemini(pendingBase64, pendingMime);
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    async function extractWithGemini(base64Data, mimeType) {
+      if (!settings.apiKey) {
+        aiStatus.textContent = '⚠️ Gemini API Key not set. Open Settings to add free key, or fill manually.';
+        aiStatus.className = 'ai-status error';
+        aiStatus.style.display = 'block';
+        return;
+      }
+
+      aiStatus.textContent = '🤖 AI analyzing screenshot (amount, date, notes)...';
+      aiStatus.className = 'ai-status';
+      aiStatus.style.display = 'block';
+
+      const prompt = `Extract payment details from this Indian UPI/Bank payment screenshot.
+Return ONLY valid JSON with these exact keys:
+{
+  "type": "expense" or "income",
+  "amount": number (pure numeric value, no currency symbol),
+  "date": "YYYY-MM-DD" (if year missing use ${new Date().getFullYear()}, if date missing use "${todayStr()}"),
+  "party": "recipient or sender name",
+  "category": one of ["General","Food & Dining","Travel & Fuel","Shopping","Bills & Recharge","Business","Salary / Income","Transfer","Medical","Other"],
+  "mode": one of ["UPI","Cash","Bank Transfer","Card"],
+  "notes": "short caption, payment message, or last 4-6 digits of UTR/Txn ID if visible"
+}
+If it says "Paid to" or "Sent to" or "Debited", type is "expense". If "Received from" or "Credited", type is "income".`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model || 'gemini-2.5-flash'}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: base64Data } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API Error');
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+
+        setType(parsed.type === 'income' ? 'income' : 'expense');
+        if (parsed.amount) document.getElementById('fAmount').value = parsed.amount;
+        if (parsed.date) document.getElementById('fDate').value = parsed.date;
+        if (parsed.party) document.getElementById('fParty').value = parsed.party;
+        if (parsed.category) document.getElementById('fCategory').value = parsed.category;
+        if (parsed.mode) document.getElementById('fMode').value = parsed.mode;
+        if (parsed.notes) document.getElementById('fNotes').value = parsed.notes;
+
+        aiStatus.textContent = '✅ Details detected! Verify below and click Confirm & Save.';
+      } catch (err) {
+        aiStatus.textContent = '❌ Auto-detect failed: ' + err.message + '. You can fill manually.';
+        aiStatus.className = 'ai-status error';
+      }
+    }
+
+    // Save Transaction
+    document.getElementById('entryForm').onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const entry = {
+        id: editId || Date.now().toString(),
+        type: currentType,
+        amount: parseFloat(document.getElementById('fAmount').value) || 0,
+        date: document.getElementById('fDate').value,
+        party: document.getElementById('fParty').value.trim(),
+        category: document.getElementById('fCategory').value,
+        mode: document.getElementById('fMode').value,
+        notes: document.getElementById('fNotes').value.trim()
+      };
+
+      if (editId) {
+        transactions = transactions.map(t => t.id === editId ? entry : t);
+      } else {
+        transactions.unshift(entry);
+      }
+
+      saveAndRender();
+      closeEntry();
+    };
+
+    function saveAndRender() {
+      transactions.sort((a, b) => (b.date || '').localeCompare(a.date || '') || Number(b.id) - Number(a.id));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      renderList();
+    }
+
+    function getFilteredTransactions() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const m = document.getElementById('monthFilter').value;
+      const t = document.getElementById('typeFilter').value;
+
+      return transactions.filter(tx => {
+        if (t !== 'all' && tx.type !== t) return false;
+        if (m && !(tx.date || '').startsWith(m)) return false;
+        if (q) {
+          const hay = `${tx.party} ${tx.category} ${tx.mode} ${tx.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderList() {
+      const filtered = getFilteredTransactions();
+      let inc = 0, exp = 0;
+
+      filtered.forEach(tx => {
+        if (tx.type === 'income') inc += tx.amount;
+        else exp += tx.amount;
+      });
+
+      document.getElementById('totalIncome').textContent = '₹' + inc.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      document.getElementById('totalExpense').textContent = '₹' + exp.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      const bal = inc - exp;
+      document.getElementById('netBalance').textContent = (bal < 0 ? '-₹' : '₹') + Math.abs(bal).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+      if (!filtered.length) {
+        txList.innerHTML = `<div class="empty-state">Koi record nahi mila.<br/>Upar se Screenshot upload karein ya Manual Entry add karein.</div>`;
+        return;
+      }
+
+      txList.innerHTML = filtered.map(tx => `
+        <div class="tx-card ${tx.type}">
+          <div class="tx-info">
+            <div class="tx-party">${escapeHtml(tx.party)}</div>
+            <div class="tx-meta">${tx.date} &bull; ${escapeHtml(tx.category)} &bull; ${escapeHtml(tx.mode)}</div>
+            ${tx.notes ? `<div class="tx-notes">${escapeHtml(tx.notes)}</div>` : ''}
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${tx.type === 'income' ? 'val-inc' : 'val-exp'}">
+              ${tx.type === 'income' ? '+' : '-'}₹${tx.amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            </div>
+            <div class="tx-actions">
+              <button class="mini-btn" onclick="editTx('${tx.id}')">Edit</button>
+              <button class="mini-btn" onclick="deleteTx('${tx.id}')">Del</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    window.editTx = (id) => {
+      const tx = transactions.find(t => t.id === id);
+      if (tx) openEntryModal('✏️ Edit Transaction', tx);
+    };
+
+    window.deleteTx = (id) => {
+      if (confirm('Delete this record?')) {
+        transactions = transactions.filter(t => t.id !== id);
+        saveAndRender();
+      }
+    };
+
+    // Filters live update
+    document.getElementById('searchInput').oninput = renderList;
+    document.getElementById('monthFilter').onchange = renderList;
+    document.getElementById('typeFilter').onchange = renderList;
+
+    // Excel Export
+    document.getElementById('exportExcelBtn').onclick = () => {
+      const data = getFilteredTransactions();
+      if (!data.length) return alert('Export karne ke liye koi data nahi hai.');
+
+      const rows = data.map((tx, i) => ({
+        'S.No': i + 1,
+        'Date': tx.date,
+        'Type': tx.type.toUpperCase(),
+        'Party / Description': tx.party,
+        'Category': tx.category,
+        'Payment Mode': tx.mode,
+        'Income (₹)': tx.type === 'income' ? tx.amount : '',
+        'Expense (₹)': tx.type === 'expense' ? tx.amount : '',
+        'Notes': tx.notes
+      }));
+
+      const totalInc = data.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const totalExp = data.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      rows.push({});
+      rows.push({
+        'Party / Description': 'TOTAL',
+        'Income (₹)': totalInc,
+        'Expense (₹)': totalExp,
+        'Notes': `Net Balance: ₹${(totalInc - totalExp).toFixed(2)}`
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Hisab Report');
+      const m = document.getElementById('monthFilter').value || 'All';
+      XLSX.writeFile(wb, `Smart_Hisab_Kannu_Jaat_${m}.xlsx`);
+    };
+
+    // Settings Modal
+    document.getElementById('openSettingsBtn').onclick = () => {
+      document.getElementById('apiKeyInput').value = settings.apiKey || '';
+      document.getElementById('modelSelect').value = settings.model || 'gemini-2.5-flash';
+      settingsModal.classList.add('open');
+    };
+    document.getElementById('closeSettingsModal').onclick = () => settingsModal.classList.remove('open');
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+      settings.model = document.getElementById('modelSelect').value;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      settingsModal.classList.remove('open');
+      alert('Settings saved!');
+    };
+
+    // JSON Backup & Restore
+    document.getElementById('backupJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Smart_Hisab_Backup_${todayStr()}.json`;
+      a.click();
+    };
+
+    document.getElementById('restoreJsonTrigger').onclick = () => document.getElementById('restoreJsonInput').click();
+    document.getElementById('restoreJsonInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid backup file');
+          transactions = parsed;
+          saveAndRender();
+          alert('Backup restored successfully!');
+          settingsModal.classList.remove('open');
+        } catch (err) {
+          alert('Restore failed: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    document.getElementById('clearAllBtn').onclick = () => {
+      if (confirm('Saara data delete ho jayega. Pehle Backup JSON download kar lein. Continue?')) {
+        transactions = [];
+        saveAndRender();
+        settingsModal.classList.remove('open');
+      }
+    };
+
+    // Init
+    renderList();
+    checkSharedScreenshot();
+  </script>
+</body>
+</html>
